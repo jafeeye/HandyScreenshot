@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>1.5.0-rc2</Version>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net5.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <AssemblyName>FlowInk.Integrated</AssemblyName>
+    <RootNamespace>FlowInk</RootNamespace>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="App.xaml.cs" />
+    <Page Remove="App.xaml" />
+    <None Include="App.xaml" />
+    <Resource Include="Assets/**/*" />
+    <EmbeddedResource Include="app-settings.json" LogicalName="FlowInk.DefaultSettings.json" />
+    <Compile Update="Properties/Resources.Designer.cs"><DesignTime>True</DesignTime><AutoGen>True</AutoGen><DependentUpon>Resources.resx</DependentUpon></Compile>
+    <EmbeddedResource Update="Properties/Resources.resx"><Generator>PublicResXFileCodeGenerator</Generator><LastGenOutput>Resources.Designer.cs</LastGenOutput></EmbeddedResource>
+    <None Update="README.md;ORIGIN.md" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+</Project>

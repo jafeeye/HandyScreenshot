@@ -1,0 +1,18 @@
+pngquant 2.17.0 Windows executable, unmodified, from:
+https://raw.githubusercontent.com/imagemin/pngquant-bin/v9.0.0/vendor/win/pngquant.exe
+
+pngquant.exe SHA-256:
+7AADAD6A50AA5C40CFCB20F9478C92F6030360A3424BC262CE383DC1E97FB86A
+
+License: GPL version 3 or later, see COPYRIGHT.txt.
+
+Included corresponding source:
+pngquant-source.tar.gz:
+https://codeload.github.com/kornelski/pngquant/tar.gz/refs/tags/2.17.0
+
+libimagequant-source.tar.gz (the lib submodule used by tag 2.17.0):
+https://codeload.github.com/ImageOptim/libimagequant/tar.gz/a6cc4ade66710ec799ca41297f6d2c2b4070d0ff
+
+To inspect or rebuild, extract pngquant-source.tar.gz and extract the contents
+of libimagequant-source.tar.gz into pngquant-2.17.0/lib. Follow the included
+INSTALL, README.md, and Cargo.toml for the C or Rust command-line build.

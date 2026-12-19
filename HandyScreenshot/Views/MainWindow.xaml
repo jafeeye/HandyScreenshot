@@ -1,0 +1,250 @@
+<Window x:Class="HandyScreenshot.Views.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:HandyScreenshot.Controls" xmlns:converters="clr-namespace:HandyScreenshot.Converters" xmlns:helpers="clr-namespace:HandyScreenshot.Helpers" Title="HandyScreenshot" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True">
+ <Window.Resources>
+  <converters:PointOrientationToCursorConverter x:Key="CursorConverter"/>
+  <Style x:Key="ToolButton" TargetType="Button">
+   <Setter Property="Width" Value="36"/><Setter Property="Height" Value="34"/><Setter Property="Margin" Value="1"/><Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontSize" Value="17"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+     <ContentPresenter x:Name="Content" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Background" Value="#FF2D8CFF"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#FFADB0B8"/><Setter TargetName="Face" Property="BorderThickness" Value="1"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Content" Property="Opacity" Value=".4"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FF3B3D42"/></Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="NumberButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
+   <Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Grid Background="Transparent">
+     <Border Width="27" Height="27" CornerRadius="13.5" BorderThickness="1.4" BorderBrush="{TemplateBinding Foreground}" Background="{TemplateBinding Background}"/>
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="AutoSaveToggleStyle" TargetType="ToggleButton">
+   <Setter Property="Width" Value="36"/><Setter Property="Height" Value="34"/><Setter Property="Margin" Value="1"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="ToolTip" Value="自動儲存已關閉：按一下啟用"/>
+   <Setter Property="AutomationProperties.HelpText" Value="自動儲存已關閉"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+    <Border x:Name="Face" Background="{TemplateBinding Background}" CornerRadius="3">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#FF3B3D42"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="#FF2D8CFF"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="White"/><Setter TargetName="Face" Property="BorderThickness" Value="1"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".35"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+   <Style.Triggers><Trigger Property="IsChecked" Value="True">
+    <Setter Property="ToolTip" Value="自動儲存已開啟：完成、複製、儲存或釘圖時存入 Explorer；再按一下關閉"/>
+    <Setter Property="AutomationProperties.HelpText" Value="自動儲存已開啟"/>
+   </Trigger></Style.Triggers>
+  </Style>
+  <Style x:Key="OptionToggle" TargetType="ToggleButton">
+   <Setter Property="Width" Value="30"/><Setter Property="Height" Value="30"/><Setter Property="Margin" Value="1"/><Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="Transparent"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton"><Border x:Name="Face" Background="{TemplateBinding Background}" CornerRadius="3"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#FF3B3D42"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="#FF2D8CFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <controls:ZStackPanel Cursor="{Binding State.Orientation, Converter={StaticResource CursorConverter}}">
+  <controls:ClipBox x:Name="ClipBox" MonitorInfo="{Binding MonitorInfo}" RectProxy="{Binding State.ScreenshotRect}" Background="{Binding Background}"/>
+  <Canvas x:Name="Overlay">
+   <Border x:Name="EditHost" Visibility="Collapsed" ClipToBounds="True"><AdornerDecorator><Grid><Image x:Name="SelectionImage" Stretch="Fill"/><Grid x:Name="ExportLayers"><controls:AnnotationCanvas x:Name="AnnotationBoard"/>
+     <Viewbox x:Name="WindowsStamp" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Bottom" StretchDirection="DownOnly" Margin="6">
+      <TextBlock x:Name="WindowsStampText" Foreground="White" TextAlignment="Right" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="15" Padding="2"><TextBlock.Effect><DropShadowEffect Color="Black" ShadowDepth="1" BlurRadius="3" Opacity=".9"/></TextBlock.Effect></TextBlock>
+     </Viewbox></Grid></Grid></AdornerDecorator></Border>
+   <Path x:Name="RoundedCornerMask" Fill="#A0000000" Visibility="Collapsed" IsHitTestVisible="False"/>
+   <Path x:Name="RoundedSelectionOutline" Stroke="White" StrokeThickness="1" StrokeDashArray="3,2" Visibility="Collapsed" IsHitTestVisible="False"/>
+   <Border x:Name="SizeBadge" Visibility="Collapsed" Background="#E6232428" CornerRadius="4" Padding="7,3"><TextBlock x:Name="SizeText" Foreground="White"/></Border>
+   <Border x:Name="Toolbar" Visibility="Collapsed" Background="#F5222327" CornerRadius="5" Padding="4"><StackPanel>
+    <StackPanel x:Name="MainToolRow" Orientation="Horizontal">
+    <Button x:Name="SelectToolButton" Style="{StaticResource ToolButton}" ToolTip="選取物件：拖曳移動，Delete 刪除" Tag="Select" Click="Tool_Click" AutomationProperties.Name="選取與移動物件"><controls:ToolbarIcon Kind="Select"/></Button>
+    <Button x:Name="PenToolButton" Style="{StaticResource ToolButton}" ToolTip="畫筆" Tag="Pen" Click="Tool_Click"><controls:ToolbarIcon Kind="Pen"/></Button><Button x:Name="HighlighterToolButton" Style="{StaticResource ToolButton}" ToolTip="螢光筆" Tag="Highlighter" Click="Tool_Click"><controls:ToolbarIcon Kind="Highlighter"/></Button>
+    <Button x:Name="ShapeToolButton" Style="{StaticResource ToolButton}" ToolTip="形狀：矩形／圓形" AutomationProperties.Name="形狀" Click="ShapeTool_Click"><controls:ToolbarIcon Kind="Shapes"/></Button>
+    <Button x:Name="LineToolButton" Style="{StaticResource ToolButton}" ToolTip="線條：直線／箭頭" AutomationProperties.Name="線條" Click="LineTool_Click"><controls:ToolbarIcon Kind="Lines"/></Button>
+    <Button x:Name="TextToolButton" Style="{StaticResource ToolButton}" ToolTip="文字" Tag="Text" Click="Tool_Click"><controls:ToolbarIcon Kind="Text"/></Button><Button x:Name="MosaicToolButton" Style="{StaticResource ToolButton}" ToolTip="馬賽克" Tag="Mosaic" Click="Tool_Click"><controls:ToolbarIcon Kind="Mosaic"/></Button>
+    <Button x:Name="EraserButton" Style="{StaticResource ToolButton}" ToolTip="橡皮擦" AutomationProperties.Name="橡皮擦" Tag="Eraser" Click="Tool_Click">
+     <controls:ToolbarIcon Kind="Eraser"/>
+    </Button>
+    <Button x:Name="NumberToolButton" Style="{StaticResource ToolButton}"
+            ToolTip="展開／收合數字標註 1–9" AutomationProperties.Name="展開或收合數字標註工具列"
+            Click="NumberTool_Click"><controls:ToolbarIcon Kind="Number"/></Button>
+    <Button x:Name="EmojiToolButton" Style="{StaticResource ToolButton}" ToolTip="展開／收合 Emoji" AutomationProperties.Name="Emoji 選單" Click="EmojiTool_Click"><controls:ToolbarIcon Kind="Emoji"/></Button>
+    <Button x:Name="WatermarkToolButton" Style="{StaticResource ToolButton}" ToolTip="展開／收合浮水印" AutomationProperties.Name="浮水印選單" Click="WatermarkTool_Click"><controls:ToolbarIcon Kind="Watermark"/></Button>
+    <Border x:Name="UndoDivider" Width="1" Background="#FF62656C" Margin="5,6"/>
+    <Button Style="{StaticResource ToolButton}" ToolTip="復原 Ctrl+Z" Click="Undo_Click"><controls:ToolbarIcon Kind="Undo"/></Button><Button Style="{StaticResource ToolButton}" ToolTip="重做 Ctrl+Y" Click="Redo_Click"><controls:ToolbarIcon Kind="Redo"/></Button>
+    <Border x:Name="RedoDivider" Width="1" Background="#FF62656C" Margin="5,6"/>
+    <Button Style="{StaticResource ToolButton}" ToolTip="釘在桌面" Click="Pin_Click"><controls:ToolbarIcon Kind="Pin"/></Button>
+    <Button x:Name="OcrButton" Style="{StaticResource ToolButton}" Foreground="#FF4BA3FF" ToolTip="辨識文字（繁體中文／英文）" AutomationProperties.Name="OCR 辨識繁體中文文字" Click="Ocr_Click"><controls:ToolbarIcon Kind="Ocr"/></Button>
+    <Button x:Name="GifButton" Style="{StaticResource ToolButton}" FontSize="12" Foreground="#FFD6A157" ToolTip="錄製選取範圍為 GIF" AutomationProperties.Name="GIF 錄影" Click="Gif_Click"><controls:ToolbarIcon Kind="Gif"/></Button>
+    <Button x:Name="ToolboxButton" Style="{StaticResource ToolButton}" ToolTip="展開／收合工具箱"
+            AutomationProperties.Name="展開或收合工具箱" Click="Toolbox_Click">
+     <controls:ToolbarIcon Kind="Toolbox"/>
+    </Button>
+    <Border x:Name="AppearanceDivider" Width="1" Background="#FF62656C" Margin="5,6"/>
+    <ToggleButton x:Name="ShowCursorButton" Style="{StaticResource OptionToggle}" Width="36" Height="34" IsChecked="{Binding ShowCursor, Source={x:Static helpers:CaptureAppearance.Current}, Mode=OneWay}" Click="ShowCursor_Click" ToolTip="顯示游標：將開始截圖時的游標加入圖片" AutomationProperties.Name="顯示游標"><controls:ToolbarIcon Kind="CursorVisible"/></ToggleButton>
+    <ToggleButton x:Name="HideDesktopIconsButton" Style="{StaticResource OptionToggle}" Width="36" Height="34" IsChecked="{Binding DesktopIconsHidden, Source={x:Static helpers:CaptureAppearance.Current}, Mode=OneWay}" Click="HideDesktopIcons_Click" ToolTip="隱藏／顯示桌面圖示" AutomationProperties.Name="隱藏桌面圖示"><controls:ToolbarIcon Kind="DesktopIcons"/></ToggleButton>
+    <ToggleButton x:Name="TimestampWatermarkButton" Style="{StaticResource OptionToggle}" Width="36" Height="34" Click="TimestampWatermark_Click" ToolTip="套上／取消時間浮水印（圖片右下角）" AutomationProperties.Name="套上或取消時間浮水印"><controls:ToolbarIcon Kind="TimestampWatermark"/></ToggleButton>
+    <ToggleButton x:Name="WindowsVersionButton" Style="{StaticResource OptionToggle}" Width="36" Height="34" Click="WindowsVersion_Click" ToolTip="套上／取消 Windows 版本與組建號" AutomationProperties.Name="Windows 版本浮水印"><controls:ToolbarIcon Kind="WindowsVersion"/></ToggleButton>
+    <Border x:Name="ToolboxDivider" Width="1" Background="#FF62656C" Margin="5,6"/>
+    <Button x:Name="ExplorerButton" Style="{StaticResource ToolButton}" ToolTip="檔案總管（Explorer）" AutomationProperties.Name="開啟 Explorer 檔案總管" Click="Explorer_Click">
+     <controls:ToolbarIcon Kind="Explorer"/>
+    </Button>
+    <ToggleButton x:Name="AutoSaveButton" Style="{StaticResource AutoSaveToggleStyle}" IsChecked="{Binding IsEnabled, Source={x:Static helpers:AutoSavePreference.Current}, Mode=OneWay}"
+            AutomationProperties.Name="自動儲存到 Explorer" Click="AutoSave_Click">
+     <controls:ToolbarIcon Kind="AutoSave"/>
+    </ToggleButton>
+    <Button Style="{StaticResource ToolButton}" ToolTip="複製" Click="Copy_Click"><controls:ToolbarIcon Kind="Copy"/></Button>
+    <Button x:Name="SaveButton" Style="{StaticResource ToolButton}" ToolTip="儲存" AutomationProperties.Name="儲存圖片" Click="Save_Click">
+     <controls:ToolbarIcon Kind="Save"/>
+    </Button>
+    <Button Style="{StaticResource ToolButton}" Foreground="#FFFF6B6B" ToolTip="取消" Click="Cancel_Click"><controls:ToolbarIcon Kind="Cancel"/></Button>
+    </StackPanel>
+    <StackPanel x:Name="SelectToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <Button x:Name="DeleteObjectButton" Style="{StaticResource ToolButton}" Width="88" FontSize="12" Content="刪除物件" Click="DeleteObject_Click" ToolTip="刪除選取的物件（Delete）"/>
+     <TextBlock Text="點選物件後拖曳移動 · Delete 刪除 · Ctrl+Z 復原" Foreground="#FFADB0B8" VerticalAlignment="Center" Margin="8,0"/>
+    </StackPanel>
+    <StackPanel x:Name="PenToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <Slider x:Name="PenWidthSlider" Width="105" Minimum="1" Maximum="64" Value="3" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="PenWidth_Changed" ToolTip="筆畫粗細（像素）"/>
+     <TextBox x:Name="PenWidthBox" Width="38" Height="26" Margin="5,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Text="3" LostKeyboardFocus="PenWidth_Commit" ToolTip="輸入 1–64，按 Enter 套用"/>
+     <StackPanel x:Name="PenOpacityChoices" Orientation="Horizontal">
+      <ToggleButton Style="{StaticResource OptionToggle}" Tag="1" Click="PenOpacity_Click" IsChecked="True" ToolTip="不透明"><Rectangle Width="14" Height="14" Fill="White"/></ToggleButton>
+      <ToggleButton Style="{StaticResource OptionToggle}" Tag="0.6" Click="PenOpacity_Click" ToolTip="60% 不透明度"><Rectangle Width="14" Height="14" Fill="White" Opacity=".6"/></ToggleButton>
+      <ToggleButton Style="{StaticResource OptionToggle}" Tag="0.3" Click="PenOpacity_Click" ToolTip="30% 不透明度"><Rectangle Width="14" Height="14" Fill="White" Opacity=".3"/></ToggleButton>
+     </StackPanel>
+     <Border Width="1" Background="#FF62656C" Margin="6,4"/>
+     <Border x:Name="PenColorPreview" Width="24" Height="24" Background="Red" BorderBrush="White" BorderThickness="1" Margin="4,0"/>
+     <UniformGrid x:Name="PenPalette" Rows="2" Columns="12" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel x:Name="ShapeToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <Slider x:Name="ShapeWidthSlider" Width="90" Minimum="1" Maximum="30" Value="3" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="AnnotationOption_Changed" ToolTip="形狀線寬（像素）"/>
+     <TextBox Width="32" Height="26" Margin="4" VerticalContentAlignment="Center" Text="{Binding Value, ElementName=ShapeWidthSlider, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+     <ToggleButton x:Name="ShapeRectangleButton" Style="{StaticResource OptionToggle}" IsChecked="True" Click="ShapeMode_Click" ToolTip="矩形"><controls:ToolbarIcon Kind="Rectangle"/></ToggleButton>
+     <ToggleButton x:Name="ShapeEllipseButton" Style="{StaticResource OptionToggle}" Click="ShapeMode_Click" ToolTip="圓形／橢圓"><controls:ToolbarIcon Kind="Ellipse"/></ToggleButton>
+     <Border Width="1" Background="#FF62656C" Margin="5,4"/>
+     <ToggleButton x:Name="ShapeFillButton" Style="{StaticResource OptionToggle}" Click="ShapeFill_Click" ToolTip="填滿形狀（再按一下改為空心）"><controls:ToolbarIcon Kind="ShapeFill"/></ToggleButton>
+     <Border Width="1" Background="#FF62656C" Margin="5,4"/>
+     <Border x:Name="ShapeColorPreview" Width="24" Height="24" Background="Red" BorderBrush="White" BorderThickness="1" Margin="5,0"/>
+     <UniformGrid x:Name="ShapePalette" Rows="2" Columns="12" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel x:Name="LineToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <Slider x:Name="LineWidthSlider" Width="90" Minimum="1" Maximum="30" Value="3" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="AnnotationOption_Changed" ToolTip="線條寬度（像素）"/>
+     <TextBox Width="32" Height="26" Margin="4" VerticalContentAlignment="Center" Text="{Binding Value, ElementName=LineWidthSlider, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+     <ToggleButton x:Name="StraightLineButton" Style="{StaticResource OptionToggle}" IsChecked="True" Tag="Straight" Click="LineMode_Click" ToolTip="直線"><controls:ToolbarIcon Kind="StraightLine"/></ToggleButton>
+     <ToggleButton x:Name="OpenArrowButton" Style="{StaticResource OptionToggle}" Tag="OpenArrow" Click="LineMode_Click" ToolTip="單向箭頭"><controls:ToolbarIcon Kind="OpenArrow"/></ToggleButton>
+     <ToggleButton x:Name="FilledArrowButton" Style="{StaticResource OptionToggle}" Tag="FilledArrow" Click="LineMode_Click" ToolTip="實心箭頭"><controls:ToolbarIcon Kind="FilledArrow"/></ToggleButton>
+     <ToggleButton x:Name="HollowArrowButton" Style="{StaticResource OptionToggle}" Tag="HollowArrow" Click="LineMode_Click" ToolTip="空心箭頭"><controls:ToolbarIcon Kind="HollowArrow"/></ToggleButton>
+     <ToggleButton x:Name="DoubleArrowButton" Style="{StaticResource OptionToggle}" Tag="DoubleArrow" Click="LineMode_Click" ToolTip="雙向箭頭"><controls:ToolbarIcon Kind="DoubleArrow"/></ToggleButton>
+     <ToggleButton x:Name="DimensionButton" Style="{StaticResource OptionToggle}" Tag="Dimension" Click="LineMode_Click" ToolTip="尺寸標註（像素距離）"><controls:ToolbarIcon Kind="Dimension"/></ToggleButton>
+     <Border Width="1" Background="#FF62656C" Margin="5,4"/>
+     <Border x:Name="LineColorPreview" Width="24" Height="24" Background="Red" BorderBrush="White" BorderThickness="1" Margin="5,0"/>
+     <UniformGrid x:Name="LinePalette" Rows="2" Columns="12" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel x:Name="HighlighterToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <Slider x:Name="HighlighterWidthSlider" Width="90" Minimum="2" Maximum="80" Value="18" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="AnnotationOption_Changed" ToolTip="螢光筆寬度（像素）"/>
+     <TextBox Width="32" Height="26" Margin="4" VerticalContentAlignment="Center" Text="{Binding Value, ElementName=HighlighterWidthSlider, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+     <ToggleButton x:Name="HighlightRectangleButton" Style="{StaticResource OptionToggle}" IsChecked="True" Click="HighlightMode_Click" ToolTip="矩形螢光標記"><controls:ToolbarIcon Kind="Rectangle"/></ToggleButton>
+     <ToggleButton x:Name="HighlightPenButton" Style="{StaticResource OptionToggle}" Click="HighlightMode_Click" ToolTip="手繪螢光筆"><controls:ToolbarIcon Kind="Highlighter"/></ToggleButton>
+     <Border x:Name="HighlighterColorPreview" Width="24" Height="24" Background="Yellow" BorderBrush="White" BorderThickness="1" Margin="10,0,5,0"/>
+     <UniformGrid x:Name="HighlighterPalette" Rows="2" Columns="12" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel x:Name="MosaicToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <Slider x:Name="MosaicStrengthSlider" Width="90" Minimum="2" Maximum="50" Value="12" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="AnnotationOption_Changed" ToolTip="馬賽克／模糊強度"/>
+     <TextBox Width="32" Height="26" Margin="4" VerticalContentAlignment="Center" Text="{Binding Value, ElementName=MosaicStrengthSlider, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+     <ToggleButton x:Name="MosaicPixelButton" Style="{StaticResource OptionToggle}" IsChecked="True" Click="MosaicMode_Click" ToolTip="像素馬賽克"><controls:ToolbarIcon Kind="Mosaic"/></ToggleButton>
+     <ToggleButton x:Name="MosaicBlurButton" Style="{StaticResource OptionToggle}" Click="MosaicMode_Click" ToolTip="模糊"><controls:ToolbarIcon Kind="Watermark"/></ToggleButton>
+    </StackPanel>
+    <StackPanel x:Name="TextToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <ToggleButton x:Name="TextBoldButton" Style="{StaticResource OptionToggle}" Content="B" FontWeight="Bold" FontSize="18" Click="TextFormat_Click" ToolTip="粗體"/>
+     <ToggleButton x:Name="TextItalicButton" Style="{StaticResource OptionToggle}" Content="I" FontStyle="Italic" FontSize="18" Click="TextFormat_Click" ToolTip="斜體"/>
+     <ToggleButton x:Name="TextOutlineButton" Style="{StaticResource OptionToggle}" Content="𝔸" FontSize="18" Click="TextFormat_Click" ToolTip="空心外框"/>
+     <ToggleButton x:Name="TextUnderlineButton" Style="{StaticResource OptionToggle}" Click="TextFormat_Click" ToolTip="底線"><TextBlock Text="U" TextDecorations="Underline" FontSize="18"/></ToggleButton>
+     <ToggleButton x:Name="TextStrikeButton" Style="{StaticResource OptionToggle}" Click="TextFormat_Click" ToolTip="刪除線"><TextBlock Text="S" TextDecorations="Strikethrough" FontSize="18"/></ToggleButton>
+     <Border Width="1" Background="#FF62656C" Margin="5,4"/>
+     <ComboBox x:Name="TextFontBox" Width="150" Height="28" VerticalAlignment="Center" SelectionChanged="TextOption_Changed" ToolTip="字型"/>
+     <ComboBox x:Name="TextSizeBox" Width="58" Height="28" Margin="5,0" VerticalAlignment="Center" SelectedIndex="4" SelectionChanged="TextOption_Changed" ToolTip="字級（像素）"><ComboBoxItem Content="12"/><ComboBoxItem Content="14"/><ComboBoxItem Content="16"/><ComboBoxItem Content="18"/><ComboBoxItem Content="24"/><ComboBoxItem Content="32"/><ComboBoxItem Content="48"/><ComboBoxItem Content="64"/><ComboBoxItem Content="72"/></ComboBox>
+     <Border x:Name="TextColorPreview" Width="24" Height="24" Background="Red" BorderBrush="White" BorderThickness="1" Margin="5,0"/>
+     <UniformGrid x:Name="TextPalette" Rows="2" Columns="12" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel x:Name="ToolboxRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <TextBlock Text="工具箱" Foreground="#FFADB0B8" FontSize="12" VerticalAlignment="Center" Margin="8,0,8,0"/>
+     <Button x:Name="RulerButton" Style="{StaticResource ToolButton}" ToolTip="螢幕尺（像素）" AutomationProperties.Name="顯示螢幕尺" Click="Ruler_Click">
+     <controls:ToolbarIcon Kind="Ruler"/>
+    </Button>
+     <Button x:Name="QrCodeButton" Style="{StaticResource ToolButton}" ToolTip="辨識框選區域的 QR Code" AutomationProperties.Name="掃描辨識 QR Code" Click="QrCode_Click"><controls:ToolbarIcon Kind="QrCode"/></Button>
+     <Button x:Name="MagnifierToolButton" Style="{StaticResource ToolButton}" ToolTip="放大鏡（滾輪調整倍率）" AutomationProperties.Name="螢幕放大鏡" Click="MagnifierTool_Click"><controls:ToolbarIcon Kind="Magnifier"/></Button>
+     <Button x:Name="ColorPickerButton" Style="{StaticResource ToolButton}" ToolTip="螢幕取色器（點選複製色碼）" AutomationProperties.Name="螢幕取色器" Click="ColorPicker_Click"><controls:ToolbarIcon Kind="ColorPicker"/></Button>
+     <Button x:Name="ClockToolButton" Style="{StaticResource ToolButton}" ToolTip="顯示時鐘（顯示到毫秒）" AutomationProperties.Name="顯示時鐘" Click="ClockTool_Click"><controls:ToolbarIcon Kind="Clock"/></Button>
+     <Button x:Name="CountdownToolButton" Style="{StaticResource ToolButton}" ToolTip="倒數計時" AutomationProperties.Name="倒數計時" Click="CountdownTool_Click"><controls:ToolbarIcon Kind="Countdown"/></Button>
+     <Button x:Name="TextConversionButton" Style="{StaticResource ToolButton}" ToolTip="簡繁轉換" AutomationProperties.Name="簡繁轉換" Click="TextConversion_Click"><controls:ToolbarIcon Kind="TextConversion"/></Button>
+     <Button x:Name="ScreenAnnotationButton" Style="{StaticResource ToolButton}" ToolTip="螢幕標註（FlowInk）" AutomationProperties.Name="開啟螢幕標註" Click="ScreenAnnotation_Click"><controls:ToolbarIcon Kind="ScreenAnnotation"/></Button>
+     <Button x:Name="WhiteboardButton" Style="{StaticResource ToolButton}" ToolTip="白板（標註、圖片、心智圖）" AutomationProperties.Name="開啟白板" Click="Whiteboard_Click"><controls:ToolbarIcon Kind="Whiteboard"/></Button>
+     <Button x:Name="PaperNoteButton" Style="{StaticResource ToolButton}" ToolTip="便籤" AutomationProperties.Name="開啟便籤" Click="PaperNote_Click"><controls:ToolbarIcon Kind="PaperNote"/></Button>
+     <Button x:Name="KeyboardStateButton" Style="{StaticResource ToolButton}" ToolTip="顯示／關閉鍵盤按鍵狀態" AutomationProperties.Name="顯示鍵盤按鍵狀態" Click="KeyboardState_Click"><controls:ToolbarIcon Kind="KeyboardState"/></Button>
+     <Border Width="1" Background="#FF62656C" Margin="5,4"/>
+     <Button x:Name="FloatToolboxButton" Style="{StaticResource ToolButton}" ToolTip="懸浮工具欄（置頂並可拖曳移動）" AutomationProperties.Name="開啟懸浮工具欄" Click="FloatToolbox_Click"><controls:ToolbarIcon Kind="FloatToolbar"/></Button>
+    </StackPanel>
+    <StackPanel x:Name="EmojiToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <StackPanel x:Name="EmojiPalettePanel" Orientation="Horizontal"/>
+     <TextBlock Text="大小" Foreground="White" VerticalAlignment="Center" Margin="10,0,6,0"/>
+     <ComboBox x:Name="EmojiSizeBox" Width="65" Height="28" VerticalAlignment="Center" SelectedIndex="2" SelectionChanged="EmojiSize_Changed" ToolTip="Emoji 大小（像素）">
+      <ComboBoxItem Content="24"/><ComboBoxItem Content="36"/><ComboBoxItem Content="48"/><ComboBoxItem Content="64"/><ComboBoxItem Content="96"/>
+     </ComboBox>
+     <TextBlock Text="選好後點圖片放置" Foreground="#FFADB0B8" VerticalAlignment="Center" Margin="10,0,4,0"/>
+    </StackPanel>
+    <StackPanel x:Name="WatermarkToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <ComboBox x:Name="WatermarkTypeBox" Width="110" Height="28" VerticalAlignment="Center" SelectedIndex="0" ToolTip="浮水印類型" SelectionChanged="WatermarkType_Changed"><ComboBoxItem Content="簡單水印"/><ComboBoxItem Content="時間戳水印"/></ComboBox>
+     <TextBox x:Name="WatermarkTextBox" Text="僅供參考" Width="140" Height="28" VerticalAlignment="Center" Padding="6,3" Margin="6,0,0,0" MaxLength="120" ToolTip="浮水印文字；按 Enter 套用"/>
+     <TextBlock x:Name="TimestampHint" Text="目前日期時間 · 右下角" Foreground="#FFADB0B8" VerticalAlignment="Center" Margin="6,0" Visibility="Collapsed"/>
+     <ComboBox x:Name="WatermarkLayoutBox" Width="100" Height="28" Margin="6,0,0,0" VerticalAlignment="Center" SelectedIndex="0" ToolTip="浮水印顯示方式"><ComboBoxItem Content="單一水印"/><ComboBoxItem Content="重複（稀疏）"/><ComboBoxItem Content="重複（密集）"/></ComboBox>
+     <TextBlock Text="角度" Foreground="White" VerticalAlignment="Center" Margin="10,0,5,0"/>
+     <ComboBox x:Name="WatermarkAngleBox" Width="65" Height="28" VerticalAlignment="Center" SelectedIndex="1">
+      <ComboBoxItem Content="−45°" Tag="-45"/><ComboBoxItem Content="−30°" Tag="-30"/><ComboBoxItem Content="0°" Tag="0"/><ComboBoxItem Content="30°" Tag="30"/><ComboBoxItem Content="45°" Tag="45"/>
+     </ComboBox>
+     <TextBlock Text="大小" Foreground="White" VerticalAlignment="Center" Margin="10,0,5,0"/>
+     <ComboBox x:Name="WatermarkSizeBox" Width="60" Height="28" VerticalAlignment="Center" SelectedIndex="1">
+      <ComboBoxItem Content="24"/><ComboBoxItem Content="36"/><ComboBoxItem Content="48"/><ComboBoxItem Content="64"/>
+     </ComboBox>
+     <TextBlock Text="透明度" Foreground="White" VerticalAlignment="Center" Margin="10,0,5,0"/>
+     <Slider x:Name="WatermarkOpacitySlider" Width="80" Minimum="10" Maximum="80" Value="30" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" ToolTip="{Binding Value, RelativeSource={RelativeSource Self}, StringFormat={}{0:0}%}"/>
+     <Button x:Name="ApplyWatermarkButton" Content="套用" Width="56" FontSize="12" Style="{StaticResource ToolButton}" Click="ApplyWatermark_Click"/>
+     <Button Content="移除" Width="56" FontSize="12" Style="{StaticResource ToolButton}" Click="RemoveWatermark_Click"/>
+     <TextBlock x:Name="WatermarkStatusText" Foreground="#FFADB0B8" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0"/>
+    </StackPanel>
+    <StackPanel x:Name="NumberToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+     <ComboBox x:Name="NumberModeBox" Width="100" Height="28" VerticalAlignment="Center" SelectedIndex="0" SelectionChanged="NumberMode_Changed" ToolTip="編號方式"><ComboBoxItem Content="自動編號"/><ComboBoxItem Content="固定編號"/></ComboBox>
+     <TextBlock Text="起始編號" Foreground="White" VerticalAlignment="Center" Margin="8,0,4,0"/>
+     <TextBox x:Name="NumberStartBox" Text="1" Width="42" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" MaxLength="3" LostKeyboardFocus="NumberStart_Commit" PreviewKeyDown="NumberStart_KeyDown" ToolTip="起始編號（1–999）"/>
+     <StackPanel VerticalAlignment="Center"><RepeatButton Content="▴" Width="20" Height="14" Tag="1" Click="NumberStep_Click" ToolTip="增加編號"/><RepeatButton Content="▾" Width="20" Height="14" Tag="-1" Click="NumberStep_Click" ToolTip="減少編號"/></StackPanel>
+     <TextBlock x:Name="NumberNextText" Text="下一個：1" Foreground="#FFADB0B8" VerticalAlignment="Center" Margin="8,0"/>
+     <Border Width="1" Background="#FF62656C" Margin="5,4"/>
+     <Button x:Name="Number1Button" Style="{StaticResource NumberButton}" Content="1" Tag="1" ToolTip="圓框標註 1" AutomationProperties.Name="圓框標註 1" Click="Number_Click"/>
+     <Button x:Name="Number2Button" Style="{StaticResource NumberButton}" Content="2" Tag="2" ToolTip="圓框標註 2" AutomationProperties.Name="圓框標註 2" Click="Number_Click"/>
+     <Button x:Name="Number3Button" Style="{StaticResource NumberButton}" Content="3" Tag="3" ToolTip="圓框標註 3" AutomationProperties.Name="圓框標註 3" Click="Number_Click"/>
+     <Button x:Name="Number4Button" Style="{StaticResource NumberButton}" Content="4" Tag="4" ToolTip="圓框標註 4" AutomationProperties.Name="圓框標註 4" Click="Number_Click"/>
+     <Button x:Name="Number5Button" Style="{StaticResource NumberButton}" Content="5" Tag="5" ToolTip="圓框標註 5" AutomationProperties.Name="圓框標註 5" Click="Number_Click"/>
+     <Button x:Name="Number6Button" Style="{StaticResource NumberButton}" Content="6" Tag="6" ToolTip="圓框標註 6" AutomationProperties.Name="圓框標註 6" Click="Number_Click"/>
+     <Button x:Name="Number7Button" Style="{StaticResource NumberButton}" Content="7" Tag="7" ToolTip="圓框標註 7" AutomationProperties.Name="圓框標註 7" Click="Number_Click"/>
+     <Button x:Name="Number8Button" Style="{StaticResource NumberButton}" Content="8" Tag="8" ToolTip="圓框標註 8" AutomationProperties.Name="圓框標註 8" Click="Number_Click"/>
+     <Button x:Name="Number9Button" Style="{StaticResource NumberButton}" Content="9" Tag="9" ToolTip="圓框標註 9" AutomationProperties.Name="圓框標註 9" Click="Number_Click"/>
+     <Border Width="1" Background="#FF62656C" Margin="5,4"/>
+     <Border x:Name="NumberColorPreview" Width="24" Height="24" Background="Red" BorderBrush="White" BorderThickness="1" Margin="5,0"/>
+     <UniformGrid x:Name="NumberPalette" Rows="2" Columns="12" VerticalAlignment="Center"/>
+    </StackPanel>
+   </StackPanel></Border>
+   <Border x:Name="SelectionShapeControls" Visibility="Collapsed" Background="#F5222327" CornerRadius="5" Padding="4,2">
+    <StackPanel Orientation="Horizontal">
+     <ToggleButton x:Name="RoundedFrameButton" Style="{StaticResource OptionToggle}" Width="28" Height="28" Click="RoundedFrame_Click" ToolTip="切換一般矩形／圓角框" AutomationProperties.Name="切換圓角框"><controls:ToolbarIcon Kind="RoundedFrame"/></ToggleButton>
+     <Slider x:Name="CornerRadiusSlider" Width="90" Minimum="0" Maximum="200" Value="0" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="4,0" ValueChanged="CornerRadius_Changed" ToolTip="圓角半徑（px）；可用方向鍵逐格調整"/>
+     <TextBox x:Name="CornerRadiusBox" Width="35" Height="24" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Text="{Binding Value,ElementName=CornerRadiusSlider,Mode=TwoWay,UpdateSourceTrigger=LostFocus,StringFormat={}{0:0}}" ToolTip="精細輸入圓角半徑（px）"/>
+     <Button x:Name="SquareFrameButton" Style="{StaticResource ToolButton}" Width="28" Height="28" Click="SquareFrame_Click" ToolTip="回到一般矩形框（圓角 0）" AutomationProperties.Name="一般矩形框"><controls:ToolbarIcon Kind="Rectangle"/></Button>
+    </StackPanel>
+   </Border>
+  </Canvas>
+  <controls:Magnifier x:Name="Magnifier" IsHitTestVisible="False" ScreenshotState="{Binding State}" MonitorInfo="{Binding MonitorInfo}" MagnifiedTarget="{Binding ElementName=ClipBox, Path=Visual}" ColorGetter="{Binding ColorGetter}"/>
+ </controls:ZStackPanel>
+</Window>

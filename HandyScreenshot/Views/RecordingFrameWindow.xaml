@@ -1,0 +1,34 @@
+<Window x:Class="HandyScreenshot.Views.RecordingFrameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" ResizeMode="NoResize" Background="Transparent"
+        Topmost="True" ShowActivated="False" ShowInTaskbar="False" Focusable="False" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style TargetType="Thumb">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
+                <Border Background="{TemplateBinding Background}" BorderBrush="#FF2D8CFF" BorderThickness="1"/>
+            </ControlTemplate></Setter.Value></Setter>
+            <Setter Property="Background" Value="White"/>
+            <EventSetter Event="DragStarted" Handler="Resize_Started"/>
+            <EventSetter Event="DragDelta" Handler="Resize_Delta"/>
+        </Style>
+    </Window.Resources>
+    <Grid Background="#FF222327">
+        <Border x:Name="FrameBorder" BorderThickness="2" BorderBrush="#FF2D8CFF"/>
+        <Border x:Name="HintBadge" Visibility="Collapsed" Background="#E614161C" CornerRadius="4"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="10,0,10,10" Padding="10,5">
+            <TextBlock x:Name="HintText" Foreground="White" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+        </Border>
+        <Grid x:Name="ResizeHandles">
+            <Thumb Tag="Left" Width="8" HorizontalAlignment="Left" Cursor="SizeWE" Background="Transparent"/>
+            <Thumb Tag="Right" Width="8" HorizontalAlignment="Right" Cursor="SizeWE" Background="Transparent"/>
+            <Thumb Tag="Top" Height="8" VerticalAlignment="Top" Cursor="SizeNS" Background="Transparent"/>
+            <Thumb Tag="Bottom" Height="8" VerticalAlignment="Bottom" Cursor="SizeNS" Background="Transparent"/>
+            <Thumb Tag="Left, Top" Width="8" Height="8" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE"/>
+            <Thumb Tag="Right, Top" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW"/>
+            <Thumb Tag="Left, Bottom" Width="8" Height="8" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW"/>
+            <Thumb Tag="Right, Bottom" Width="8" Height="8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE"/>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,98 @@
+<Window x:Class="HandyScreenshot.Views.WhiteboardWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:HandyScreenshot.Controls"
+ Title="白板" Width="1280" Height="840" MinWidth="760" MinHeight="480" WindowStartupLocation="CenterScreen" Background="White" AllowDrop="True" PreviewKeyDown="Board_KeyDown" DragOver="Board_DragOver" Drop="Board_Drop">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#45474A"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="5"/><Setter Property="Margin" Value="1"/><Setter Property="FontSize" Value="11"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="5"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#F3F4F5"/><Setter TargetName="Face" Property="BorderBrush" Value="#B6B9BD"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Background" Value="#C8CDD3"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".35"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="TopAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Width" Value="62"/><Setter Property="Height" Value="64"/></Style>
+  <Style x:Key="BottomAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Width" Value="39"/><Setter Property="Height" Value="43"/><Setter Property="Padding" Value="6"/></Style>
+  <Style x:Key="Divider" TargetType="Border"><Setter Property="Width" Value="1"/><Setter Property="Background" Value="#AEB1B5"/><Setter Property="Margin" Value="7,9"/></Style>
+ </Window.Resources>
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="70"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <Border BorderBrush="#B5B8BB" BorderThickness="0,0,0,1">
+   <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#E0E0E0"/><GradientStop Color="#C9CACC" Offset="1"/></LinearGradientBrush></Border.Background>
+   <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+    <StackPanel Orientation="Horizontal" Margin="6,1">
+     <Button Style="{StaticResource TopAction}" Tag="Pen" Click="Tool_Click" ToolTip="畫筆"><StackPanel><controls:ToolbarIcon Kind="Pen" Width="27" Height="27" Foreground="#C34950"/><TextBlock Text="畫筆" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <StackPanel Margin="5,7,7,0">
+      <Border BorderBrush="#9FA3A8" BorderThickness="1" CornerRadius="3" Padding="3" Background="#DDDDDD"><StackPanel Orientation="Horizontal" x:Name="ColorSwatches">
+       <Button Width="25" Height="24" Tag="0" Click="Color_Click" ToolTip="黑色"><Rectangle Width="12" Height="12" Fill="Black"/></Button>
+       <Button Width="25" Height="24" Tag="1" Click="Color_Click" ToolTip="紅色"><Rectangle Width="12" Height="12" Fill="#E53636"/></Button>
+       <Button Width="25" Height="24" Tag="2" Click="Color_Click" ToolTip="藍色"><Rectangle Width="12" Height="12" Fill="#2675B5"/></Button>
+       <Button Width="25" Height="24" Tag="3" Click="Color_Click" ToolTip="綠色"><Rectangle Width="12" Height="12" Fill="#329445"/></Button>
+       <Button Width="25" Height="24" Tag="4" Click="Color_Click" ToolTip="黃色"><Rectangle Width="12" Height="12" Fill="#D2960E"/></Button>
+      </StackPanel></Border><TextBlock Text="顏色" HorizontalAlignment="Center" FontSize="11" Foreground="#45474A" Margin="0,3"/>
+     </StackPanel>
+     <StackPanel Margin="4,7,5,0"><Border BorderBrush="#9FA3A8" BorderThickness="1" CornerRadius="3" Padding="3" Background="#DDDDDD"><StackPanel x:Name="ThicknessChoices" Orientation="Horizontal">
+      <Button Width="29" Height="24" Tag="0" Click="Thickness_Click" ToolTip="細線 2"><Rectangle Width="18" Height="2" Fill="#303030"/></Button>
+      <Button Width="29" Height="24" Tag="1" Click="Thickness_Click" ToolTip="中線 4"><Rectangle Width="18" Height="4" Fill="#303030"/></Button>
+      <Button Width="29" Height="24" Tag="2" Click="Thickness_Click" ToolTip="粗線 8"><Rectangle Width="18" Height="7" Fill="#303030"/></Button>
+     </StackPanel></Border><TextBlock Text="線條" HorizontalAlignment="Center" FontSize="11" Foreground="#45474A" Margin="0,3"/></StackPanel>
+     <Button Style="{StaticResource TopAction}" Tag="Eraser" Click="Tool_Click" ToolTip="橡皮擦：移除碰到的標註"><StackPanel><controls:ToolbarIcon Kind="Eraser" Width="26" Height="26" Foreground="#AD6DB1"/><TextBlock Text="橡皮擦" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Border Style="{StaticResource Divider}"/>
+     <CheckBox x:Name="GridBox" IsChecked="True" Checked="Grid_Changed" Unchecked="Grid_Changed" VerticalAlignment="Center" Cursor="Hand" ToolTip="切換方格／白色背景">
+      <CheckBox.Template><ControlTemplate TargetType="CheckBox"><Border x:Name="Face" CornerRadius="5" Padding="10,4"><StackPanel><controls:ToolbarIcon Kind="BoardGrid" Width="28" Height="28" Foreground="#55595E"/><TextBlock Text="背景" HorizontalAlignment="Center" Margin="0,4,0,0" FontSize="11" Foreground="#45474A"/></StackPanel></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#F3F4F5"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="#DEE7EE"/></Trigger></ControlTemplate.Triggers></ControlTemplate></CheckBox.Template>
+     </CheckBox>
+     <Button x:Name="UndoButton" Style="{StaticResource TopAction}" Click="Undo_Click" ToolTip="復原 Ctrl+Z"><StackPanel><controls:ToolbarIcon Kind="Undo" Width="26" Height="26"/><TextBlock Text="復原" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Button x:Name="RedoButton" Style="{StaticResource TopAction}" Click="Redo_Click" ToolTip="重做 Ctrl+Y"><StackPanel><controls:ToolbarIcon Kind="Redo" Width="26" Height="26"/><TextBlock Text="重做" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Border Style="{StaticResource Divider}"/>
+     <Button Style="{StaticResource TopAction}" Click="InsertImage_Click" ToolTip="插入圖片，也可拖曳圖片到畫布"><StackPanel><controls:ToolbarIcon Kind="BoardImage" Width="28" Height="28" Foreground="#398158"/><TextBlock Text="插入圖片" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Button Style="{StaticResource TopAction}" Click="MindRoot_Click" ToolTip="新增心智圖中心主題"><StackPanel><controls:ToolbarIcon Kind="MindMap" Width="28" Height="28" Foreground="#3788A5"/><TextBlock Text="心智圖" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Button Style="{StaticResource TopAction}" Click="MindChild_Click" ToolTip="新增所選主題的子節點"><StackPanel><controls:ToolbarIcon Kind="MindChild" Width="28" Height="28" Foreground="#609457"/><TextBlock Text="子節點" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Button Style="{StaticResource TopAction}" Click="Clear_Click" ToolTip="清空目前白板"><StackPanel><controls:ToolbarIcon Kind="BoardClear" Width="27" Height="27"/><TextBlock Text="清空" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Border Style="{StaticResource Divider}"/>
+     <Button Style="{StaticResource TopAction}" Click="Save_Click" ToolTip="匯出 PNG 圖片"><StackPanel><controls:ToolbarIcon Kind="Save" Width="27" Height="27" Foreground="#4B6C9E"/><TextBlock Text="匯出圖片" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Button Style="{StaticResource TopAction}" Click="Desktop_Click" ToolTip="最小化白板，顯示桌面"><StackPanel><controls:ToolbarIcon Kind="DesktopIcons" Width="27" Height="27" Foreground="#4B6C9E"/><TextBlock Text="顯示桌面" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+     <Button Style="{StaticResource TopAction}" Click="Maximize_Click" ToolTip="最大化／還原白板視窗"><StackPanel><controls:ToolbarIcon Kind="BoardFit" Width="27" Height="27"/><TextBlock Text="最大化" HorizontalAlignment="Center" Margin="0,4,0,0"/></StackPanel></Button>
+    </StackPanel>
+   </ScrollViewer>
+  </Border>
+  <Grid Grid.Row="1" ClipToBounds="True">
+   <ScrollViewer x:Name="BoardScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="White" PreviewMouseLeftButtonDown="Pan_Begin" PreviewMouseMove="Pan_Move" PreviewMouseLeftButtonUp="Pan_End">
+    <Grid x:Name="Paper" Width="1600" Height="1000" Background="White" HorizontalAlignment="Left" VerticalAlignment="Top">
+     <Grid.LayoutTransform><ScaleTransform x:Name="BoardScale"/></Grid.LayoutTransform>
+     <Canvas x:Name="Links" IsHitTestVisible="False"/>
+     <AdornerDecorator><controls:AnnotationCanvas x:Name="Board" Width="1600" Height="1000"/></AdornerDecorator>
+     <Canvas>
+      <Button x:Name="BranchDot" Width="22" Height="22" Visibility="Collapsed" Focusable="False" Click="BranchDot_Click" Cursor="Hand" AutomationProperties.Name="向此方向新增子節點">
+       <Button.Template><ControlTemplate TargetType="Button"><Grid Background="Transparent"><Ellipse Width="15" Height="15" Fill="#2479BB" Stroke="White" StrokeThickness="1.5"/><Path Data="M 0,4 L 8,4 M 4,0 L 4,8" Stroke="White" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></ControlTemplate></Button.Template>
+      </Button>
+     </Canvas>
+    </Grid>
+   </ScrollViewer>
+   <Button Width="28" Height="50" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,12,0,0" Background="#D2D3D5" Click="MindPanel_Click" ToolTip="展開／收合心智圖工具"><TextBlock Text="▸" FontSize="18"/></Button>
+   <Border x:Name="MindPanel" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="33,14,0,0" Width="185" Background="#F3F3F3" BorderBrush="#C1C4C7" BorderThickness="1" CornerRadius="5" Padding="12">
+    <StackPanel><TextBlock Text="心智圖" FontWeight="SemiBold" Margin="0,0,0,8"/><Button Content="新增中心主題" Click="MindRoot_Click"/><Button Content="新增子節點" Click="MindChild_Click"/><TextBlock Text="選取工具：移動主題&#10;文字工具：編輯文字&#10;連線會跟隨節點移動" FontSize="11" Foreground="#656A70" Margin="0,10,0,0"/></StackPanel>
+   </Border>
+   <Button Width="28" Height="50" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,0,0" Background="#D2D3D5" Click="InsertImage_Click" ToolTip="插入圖片"><controls:ToolbarIcon Kind="BoardImage" Width="18" Height="18"/></Button>
+   <TextBlock x:Name="StatusText" Text="畫筆" Foreground="#737A82" FontSize="11" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,8" IsHitTestVisible="False"/>
+   <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,12,19" BorderBrush="#AEB1B4" BorderThickness="1" CornerRadius="14" Padding="6,3">
+    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#E4E4E5"/><GradientStop Color="#C8C9CB" Offset="1"/></LinearGradientBrush></Border.Background>
+    <Border.Effect><DropShadowEffect Color="#555555" BlurRadius="8" ShadowDepth="2" Opacity=".18"/></Border.Effect>
+    <StackPanel x:Name="BottomTools" Orientation="Horizontal">
+     <Button Style="{StaticResource BottomAction}" Tag="Pen" Click="Tool_Click" ToolTip="畫筆"><controls:ToolbarIcon Kind="Pen" Width="27" Height="27" Foreground="#C34650"/></Button>
+     <Button Style="{StaticResource BottomAction}" Tag="Eraser" Click="Tool_Click" ToolTip="橡皮擦"><controls:ToolbarIcon Kind="Eraser" Width="27" Height="27" Foreground="#B178B9"/></Button>
+     <Button Style="{StaticResource BottomAction}" Tag="Highlighter" Click="Tool_Click" ToolTip="螢光筆"><controls:ToolbarIcon Kind="Highlighter" Width="27" Height="27" Foreground="#B59316"/></Button>
+     <Button Style="{StaticResource BottomAction}" Tag="Select" Click="Tool_Click" ToolTip="選取、移動物件"><controls:ToolbarIcon Kind="Select" Width="25" Height="25"/></Button>
+     <Button x:Name="PanButton" Style="{StaticResource BottomAction}" Click="Pan_Click" ToolTip="手掌：拖曳平移白板"><controls:ToolbarIcon Kind="BoardHand" Width="27" Height="27" Foreground="#A48A68"/></Button>
+     <Border Style="{StaticResource Divider}" Margin="4,6"/>
+     <Button Style="{StaticResource BottomAction}" Tag="Rectangle" Click="Tool_Click" ToolTip="矩形"><controls:ToolbarIcon Kind="Rectangle" Width="25" Height="25"/></Button>
+     <Button Style="{StaticResource BottomAction}" Tag="Ellipse" Click="Tool_Click" ToolTip="圓形"><controls:ToolbarIcon Kind="Ellipse" Width="25" Height="25"/></Button>
+     <Button Style="{StaticResource BottomAction}" Tag="Arrow" Click="Tool_Click" ToolTip="箭頭"><controls:ToolbarIcon Kind="Arrow" Width="25" Height="25"/></Button>
+     <Button Style="{StaticResource BottomAction}" Tag="Text" Click="Tool_Click" ToolTip="文字／編輯主題"><controls:ToolbarIcon Kind="Text" Width="25" Height="25"/></Button>
+     <Border Style="{StaticResource Divider}" Margin="4,6"/>
+     <Button Style="{StaticResource BottomAction}" Tag="1" Click="Zoom_Click" ToolTip="放大"><controls:ToolbarIcon Kind="Magnifier" Width="25" Height="25"/></Button>
+     <Button Style="{StaticResource BottomAction}" Tag="-1" Click="Zoom_Click" ToolTip="縮小"><controls:ToolbarIcon Kind="ZoomOut" Width="25" Height="25"/></Button>
+     <Button Style="{StaticResource BottomAction}" Click="Fit_Click" ToolTip="符合視窗"><controls:ToolbarIcon Kind="BoardFit" Width="25" Height="25"/></Button>
+     <Button Style="{StaticResource BottomAction}" Click="Delete_Click" ToolTip="刪除選取物件"><controls:ToolbarIcon Kind="Cancel" Width="24" Height="24"/></Button>
+    </StackPanel>
+   </Border>
+  </Grid>
+  <StackPanel Visibility="Collapsed">
+   <ComboBox x:Name="InkBox" SelectedIndex="0" SelectionChanged="Options_Changed"><ComboBoxItem Content="黑色"/><ComboBoxItem Content="紅色"/><ComboBoxItem Content="藍色"/><ComboBoxItem Content="綠色"/><ComboBoxItem Content="黃色"/></ComboBox>
+   <ComboBox x:Name="SizeBox" SelectedIndex="1" SelectionChanged="Options_Changed"><ComboBoxItem Content="2"/><ComboBoxItem Content="4"/><ComboBoxItem Content="8"/><ComboBoxItem Content="16"/></ComboBox>
+  </StackPanel>
+ </Grid>
+</Window>

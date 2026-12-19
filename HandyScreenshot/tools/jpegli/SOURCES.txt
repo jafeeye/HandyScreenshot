@@ -1,0 +1,22 @@
+JPEGli command-line encoder (cjpegli.exe), unmodified, from the official
+JPEG XL Project's libjxl v0.10.3 Windows x64 static tools release:
+
+https://github.com/libjxl/libjxl/releases/tag/v0.10.3
+https://github.com/libjxl/libjxl/releases/download/v0.10.3/jxl-x64-windows-static.zip
+
+Source code for this release:
+https://github.com/libjxl/libjxl/tree/v0.10.3
+https://github.com/libjxl/libjxl/blob/v0.10.3/tools/cjpegli.cc
+
+JPEGli is also maintained at https://github.com/google/jpegli.
+
+cjpegli.exe SHA-256:
+9913578AAA337745A3421768975C958F4BEC4C8C3322C6A0A6FB4B96A185F3D6
+
+License: BSD-style license, see LICENSE.libjxl.
+All LICENSE.* files from the official binary package are retained here.
+
+HandyScreenshot sends an opaque PNG input and uses --quality,
+--progressive_level, and --chroma_subsampling. Output is standard JPEG.
+This cjpegli build has no --version switch; the settings dialog validates
+the supported command-line options using --help instead.

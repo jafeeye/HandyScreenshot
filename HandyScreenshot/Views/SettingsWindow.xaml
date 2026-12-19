@@ -1,0 +1,157 @@
+<Window x:Class="HandyScreenshot.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="HandyScreenshot 設定" Width="760" Height="690"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
+        Background="White"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+    <Window.Resources>
+        <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+        <Style TargetType="CheckBox"><Setter Property="Margin" Value="0,6,0,2"/></Style>
+        <Style TargetType="Slider"><Setter Property="IsSnapToTickEnabled" Value="True"/><Setter Property="TickFrequency" Value="1"/></Style>
+    </Window.Resources>
+    <Grid Margin="20" Background="White">
+        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TabControl x:Name="SettingsTabs">
+            <TabItem x:Name="HotkeyTab" Header="快速鍵">
+                <StackPanel Margin="18">
+                    <TextBlock Text="截圖快速鍵" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBox x:Name="ShortcutBox" Margin="0,12,0,0" Height="36" Padding="8,6" IsReadOnly="True"
+                             PreviewKeyDown="ShortcutBox_PreviewKeyDown" ToolTip="點此後直接按下新的快速鍵組合"/>
+                    <TextBlock x:Name="Hint" Margin="0,10,0,12" Text="點選欄位，可單按 F1–F12（例如 F3），或按 Ctrl／Alt／Shift／Win 加字母、數字或 F1–F12。" Foreground="#666666"/>
+                    <TextBlock Text="按下「儲存」後套用。若組合已被其他程式使用，會保留原本的快速鍵。" Foreground="#666666"/>
+                    <TextBlock Text="工具箱列快速鍵" FontSize="16" FontWeight="SemiBold" Margin="0,24,0,0"/>
+                    <DockPanel Margin="0,12,0,0">
+                        <Button DockPanel.Dock="Right" Content="清除" Padding="12,4" Margin="8,0,0,0" Click="ClearToolboxHotkey_Click"/>
+                        <TextBox x:Name="ToolboxShortcutBox" Height="36" Padding="8,6" IsReadOnly="True" PreviewKeyDown="ShortcutBox_PreviewKeyDown" ToolTip="按下快捷鍵叫出懸浮工具箱列；可單按 F1–F12"/>
+                    </DockPanel>
+                    <TextBlock Text="不必先截圖即可叫出工具箱列。可單按 F1–F12 或設定組合鍵，不能與截圖快速鍵相同；清除後可透過系統匣選單開啟。" Foreground="#666666" Margin="0,10,0,0"/>
+                    <TextBlock Text="選取文字貼到便籤快速鍵" FontSize="16" FontWeight="SemiBold" Margin="0,24,0,0"/>
+                    <TextBox x:Name="TextCaptureShortcutBox" Margin="0,12,0,0" Height="36" Padding="8,6" IsReadOnly="True" PreviewKeyDown="ShortcutBox_PreviewKeyDown" ToolTip="選取文字後按此快速鍵貼到便籤"/>
+                    <TextBlock Text="只會讀取目前選取的文字並建立便籤，不會觸發截圖。" Foreground="#666666" Margin="0,10,0,0"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem x:Name="ToolbarTab" Header="截圖工具列">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="16">
+                    <DockPanel><Button Content="還原預設" DockPanel.Dock="Right" Padding="12,5" Click="ResetToolbar_Click"/><TextBlock Text="自訂截圖工具列" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
+                    <TextBlock Text="拖曳圖示調整順序；點一下圖示可切換顯示／隱藏。分隔線也能移動或隱藏。" Foreground="#666666" Margin="0,10,0,14"/>
+                    <TextBlock Text="顯示中的工具" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                    <Border BorderBrush="#FFD7D9DD" BorderThickness="1" CornerRadius="12" Padding="8" MinHeight="90" Background="#FFFAFAFB">
+                        <WrapPanel x:Name="VisibleToolsPanel" AllowDrop="True" Tag="visible" DragOver="Toolbar_DragOver" Drop="Toolbar_Drop"/>
+                    </Border>
+                    <TextBlock Text="隱藏的工具" FontWeight="SemiBold" Margin="0,20,0,7"/>
+                    <Border BorderBrush="#FFD7D9DD" BorderThickness="1" CornerRadius="12" Padding="8" MinHeight="86" Background="#FFF3F4F6">
+                        <WrapPanel x:Name="HiddenToolsPanel" AllowDrop="True" Tag="hidden" DragOver="Toolbar_DragOver" Drop="Toolbar_Drop"/>
+                    </Border>
+                    <TextBlock Text="可拖到上下區域切換顯示狀態；按「儲存」後套用，下次啟動也會保留。隱藏取消按鈕後仍可按 Esc 結束截圖。" Foreground="#666666" Margin="0,16,0,0"/>
+                    <TextBlock x:Name="ToolbarStatusText" Foreground="#666666" Margin="0,8,0,0"/>
+                </StackPanel></ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="StorageTab" Header="儲存位置與模式">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="14">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <TextBlock Text="預設存檔格式" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <ComboBox x:Name="FormatBox" Width="190"><ComboBoxItem Content="PNG 圖片"/><ComboBoxItem Content="JPEG 圖片"/></ComboBox>
+                    </StackPanel>
+                    <TextBlock Text="Explorer 與自動儲存共用設定" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="DefaultStorageText" Margin="0,8,0,8" Foreground="#666666"/>
+                    <CheckBox x:Name="UseCustomStorageBox" Content="使用自訂儲存路徑" Checked="Storage_Changed" Unchecked="Storage_Changed"/>
+                    <DockPanel Margin="0,6,0,14" IsEnabled="{Binding IsChecked, ElementName=UseCustomStorageBox}">
+                        <Button Content="瀏覽…" DockPanel.Dock="Right" Padding="10,3" Margin="6,0,0,0" Click="BrowseStorage_Click"/>
+                        <TextBox x:Name="StoragePathBox" Padding="4" TextChanged="Storage_Changed"/>
+                    </DockPanel>
+                    <TextBlock Text="儲存模式" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="StorageModeBox" SelectionChanged="Storage_Changed">
+                        <ComboBoxItem Content="資料夾分頁：存入 Explorer 目前選取的子資料夾"/>
+                        <ComboBoxItem Content="單層儲存：全部存入根資料夾"/>
+                    </ComboBox>
+                    <TextBlock x:Name="StorageDestinationText" Margin="0,12,0,8" Foreground="#666666"/>
+                    <TextBlock Text="截圖工具列的「自動儲存」是開關。亮起後，完成、複製、儲存或釘圖時會直接存入此處；再按一下關閉。狀態會保留，並使用上方選定的格式與壓縮設定。"/>
+                    <TextBlock Text="PNG 量化與 JPEG 皆為有損；需要完整像素請選一般 PNG。壓縮設定套用至截圖、釘圖與自動儲存。" Foreground="#666666" FontSize="12" Margin="0,16,0,0"/>
+                </StackPanel></ScrollViewer>
+            </TabItem>
+            <TabItem x:Name="PerformanceTab" Header="效能">
+                <StackPanel Margin="18">
+                    <TextBlock Text="畫面呈現模式" FontSize="16" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="RenderingModeBox" Margin="0,12,0,10">
+                        <ComboBoxItem Content="硬體加速（預設）"/>
+                        <ComboBoxItem Content="軟體呈現（降低記憶體使用）"/>
+                    </ComboBox>
+                    <TextBlock Text="模式會在下次啟動時套用。軟體呈現可降低截圖視窗的記憶體使用；若畫面更新較慢，可切回硬體加速。" Foreground="#666666"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="PNG 壓縮">
+                <StackPanel Margin="14">
+                    <TextBlock Text="PNG 編碼器" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="PngEngineBox" Margin="0,6,0,6" SelectionChanged="Compression_Changed">
+                        <ComboBoxItem Content="一般 PNG（無損、保留完整色彩）"/><ComboBoxItem Content="pngquant（有損色彩量化、保留透明度）"/>
+                    </ComboBox>
+                    <StackPanel x:Name="PngOptionsPanel">
+                        <TextBlock Margin="0,8,0,0"><Run Text="色彩品質上限："/><Run Text="{Binding ElementName=PngQualitySlider, Path=Value, StringFormat={}{0:0}}"/></TextBlock>
+                        <Slider x:Name="PngQualitySlider" Minimum="0" Maximum="100" Margin="0,5,0,6"/>
+                        <TextBlock><Run Text="壓縮速度（1 較慢／10 較快）："/><Run Text="{Binding ElementName=PngSpeedSlider, Path=Value, StringFormat={}{0:0}}"/></TextBlock>
+                        <Slider x:Name="PngSpeedSlider" Minimum="1" Maximum="10" Margin="0,5,0,4"/>
+                        <CheckBox x:Name="DitherBox" Content="啟用抖色，減少漸層色帶"/>
+                        <CheckBox x:Name="OnlySmallerBox" Content="量化後更大時，保留一般 PNG 原圖"/>
+                    </StackPanel>
+                    <TextBlock Text="pngquant 執行檔" Margin="0,14,0,5" FontWeight="SemiBold"/>
+                    <DockPanel><Button Content="瀏覽…" DockPanel.Dock="Right" Padding="10,3" Margin="6,0,0,0" Tag="png" Click="BrowseTool_Click"/><TextBox x:Name="PngPathBox" Padding="4"/></DockPanel>
+                    <DockPanel Margin="0,8,0,0"><Button Content="檢查工具" DockPanel.Dock="Right" Padding="10,3" Tag="png" Click="ProbeTool_Click"/><TextBlock x:Name="PngStatus" Foreground="#666666" Margin="0,0,8,0" VerticalAlignment="Center"/></DockPanel>
+                </StackPanel>
+            </TabItem>
+            <TabItem Header="JPEG 壓縮">
+                <StackPanel Margin="14">
+                    <TextBlock Text="JPEG 編碼器" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="JpegEngineBox" Margin="0,6,0,6" SelectionChanged="Compression_Changed">
+                        <ComboBoxItem Content="一般 JPEG"/><ComboBoxItem Content="mozjpeg（最佳化 JPEG 編碼）"/><ComboBoxItem Content="jpegli（JPEGli 編碼）"/>
+                    </ComboBox>
+                    <TextBlock Margin="0,8,0,0"><Run Text="影像品質："/><Run Text="{Binding ElementName=JpegQualitySlider, Path=Value, StringFormat={}{0:0}}"/></TextBlock>
+                    <Slider x:Name="JpegQualitySlider" Minimum="1" Maximum="100" Margin="0,5,0,8"/>
+                    <StackPanel x:Name="MozOptionsPanel">
+                        <CheckBox x:Name="ProgressiveBox" Content="漸進式 JPEG（分次載入畫質）"/>
+                        <CheckBox x:Name="FullChromaBox" Content="保留文字色彩細節（4:4:4，檔案可能較大）"/>
+                    </StackPanel>
+                    <StackPanel x:Name="MozToolPanel">
+                    <TextBlock Text="mozjpeg cjpeg 執行檔" Margin="0,14,0,5" FontWeight="SemiBold"/>
+                    <DockPanel><Button Content="瀏覽…" DockPanel.Dock="Right" Padding="10,3" Margin="6,0,0,0" Tag="moz" Click="BrowseTool_Click"/><TextBox x:Name="MozPathBox" Padding="4"/></DockPanel>
+                    <DockPanel Margin="0,8,0,0"><Button Content="檢查工具" DockPanel.Dock="Right" Padding="10,3" Tag="moz" Click="ProbeTool_Click"/><TextBlock x:Name="MozStatus" Foreground="#666666" Margin="0,0,8,0" VerticalAlignment="Center"/></DockPanel>
+                    </StackPanel>
+                    <StackPanel x:Name="JpegliToolPanel" Visibility="Collapsed">
+                        <TextBlock Text="jpegli cjpegli 執行檔" Margin="0,14,0,5" FontWeight="SemiBold"/>
+                        <DockPanel><Button Content="瀏覽…" DockPanel.Dock="Right" Padding="10,3" Margin="6,0,0,0" Tag="jpegli" Click="BrowseTool_Click"/><TextBox x:Name="JpegliPathBox" Padding="4"/></DockPanel>
+                        <DockPanel Margin="0,8,0,0"><Button Content="檢查工具" DockPanel.Dock="Right" Padding="10,3" Tag="jpegli" Click="ProbeTool_Click"/><TextBlock x:Name="JpegliStatus" Foreground="#666666" Margin="0,0,8,0" VerticalAlignment="Center"/></DockPanel>
+                    </StackPanel>
+                    <TextBlock Text="JPEG 不支援透明度，透明區域會以白色填滿。" Foreground="#666666" Margin="0,14,0,0"/>
+                </StackPanel>
+            </TabItem>
+            <TabItem x:Name="PaperTab" Header="便籤">
+                <DockPanel Margin="8">
+                    <TextBlock DockPanel.Dock="Bottom" Text="便籤設定會在變更時自動套用。" Margin="8,5"/>
+                    <ContentControl x:Name="PaperSettingsHost" Loaded="PaperSettings_Loaded" Unloaded="PaperSettings_Unloaded"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="HelpTab" Header="使用說明">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18">
+                        <TextBlock Text="Explorer" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Margin="0,12,0,0" Text="左側列出儲存根目錄下的資料夾。點選資料夾切換位置，拖曳分頁或在右鍵選單選擇上下移動來排序。右側是 Windows 原生資料夾檢視，可調整檢視方式與排序。"/>
+                        <TextBlock Margin="0,12,0,0" Text="按「截圖」後會開啟 HandyScreenshot 截圖工具列，完成時儲存至發起截圖時的資料夾，接著返回 Explorer。截圖工具列的自動儲存按鈕會使用目前選定的資料夾。"/>
+                        <TextBlock Margin="0,12,0,0" Text="選取一張或多張圖片後按「圖片編輯」，可加上標註並儲存。右側會顯示圖片縮圖。雙擊檔案可用預設程式開啟。"/>
+                        <TextBlock Margin="0,12,0,0" Text="Ctrl+C 複製、Ctrl+X 剪下、Ctrl+V 貼上、F2 重新命名、F5 重新整理。Delete 會在確認後移至資源回收筒。拖入檔案預設複製，按住 Shift 拖入會移動。重名檔案會使用 Windows 的檔案衝突提示。"/>
+                        <TextBlock Margin="0,12,0,0" Text="儲存路徑和單層／資料夾儲存模式位於「儲存」分頁。置頂按鈕可讓 Explorer 保持在其他視窗上方。"/>
+                        <TextBlock Text="截圖工具箱" FontSize="18" FontWeight="SemiBold" Margin="0,22,0,0"/>
+                        <TextBlock Margin="0,12,0,0" Text="工具箱提供螢幕尺、QR Code 辨識、放大鏡與取色器。放大鏡與取色器可用滾輪調整倍率，取色時點一下複製 HEX。快速鍵、截圖工具列順序和顯示狀態可在對應的設定分頁調整。"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+        <StackPanel Grid.Row="1" Margin="0,10,0,10">
+            <TextBlock x:Name="SaveError" Foreground="#FFC53030" Margin="0,4,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="取消" Width="78" Height="30" Margin="0,0,8,0" IsCancel="True"/>
+            <Button Content="儲存" Width="78" Height="30" IsDefault="True" Click="Save_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

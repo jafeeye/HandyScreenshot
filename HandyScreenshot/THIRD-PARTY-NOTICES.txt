@@ -1,0 +1,46 @@
+OCR uses Tesseract and the Tesseract .NET wrapper, licensed under Apache License 2.0.
+https://github.com/tesseract-ocr/tesseract
+https://github.com/charlesw/tesseract
+
+The bundled chi_tra language model is from tessdata_best, version 4.1.0.
+The bundled eng language model is from tessdata_fast, version 4.1.0.
+Both are licensed under Apache License 2.0.
+https://github.com/tesseract-ocr/tessdata_best
+https://github.com/tesseract-ocr/tessdata_fast
+See tessdata/LICENSE.txt for the license text.
+
+Image compression tools run as separate command-line programs:
+
+mozjpeg 4.1.1, built from unmodified official source with static C runtime.
+https://github.com/mozilla/mozjpeg/tree/v4.1.1
+This software is based in part on the work of the Independent JPEG Group.
+See tools/mozjpeg/LICENSE.txt, README.ijg, BUILD.txt, and mozjpeg-source.tar.gz.
+
+pngquant 2.17.0 (GPL version 3 or later).
+Windows executable provided by imagemin/pngquant-bin v9.0.0:
+https://github.com/imagemin/pngquant-bin/tree/v9.0.0/vendor/win
+https://github.com/kornelski/pngquant/tree/2.17.0
+See tools/pngquant/COPYRIGHT.txt and SOURCES.txt.
+Corresponding pngquant source and its libimagequant submodule are included as
+tools/pngquant/pngquant-source.tar.gz and libimagequant-source.tar.gz.
+
+JPEGli cjpegli from the official libjxl v0.10.3 Windows x64 static tools release.
+https://github.com/libjxl/libjxl/releases/tag/v0.10.3
+https://github.com/google/jpegli
+JPEG XL Project Authors, BSD-style license.
+See tools/jpegli/SOURCES.txt and the accompanying LICENSE.* files for the
+encoder and its bundled dependencies.
+
+ZXing.Net 0.16.11, Copyright ZXing.Net authors / Michael Jahn and ZXing authors.
+Used for local QR Code decoding; distributed under the Apache License 2.0.
+https://github.com/micjahn/ZXing.Net
+See tools/zxing/LICENSE.txt.
+
+Twemoji graphics, CC BY 4.0. Copyright Twitter, Inc. and contributors.
+Unmodified PNG emoji assets from https://github.com/jdecked/twemoji.
+See tools/twemoji/LICENSE-GRAPHICS.txt and SOURCES.txt for license and pinned source.
+
+FlowInk, user-provided FlowInk-1.5.0 source (project version 1.5.0-rc2),
+by the FlowInk authors. Integrated as an in-process WPF screen-annotation module.
+Original README and attribution are retained under licenses/FlowInk.
+See licenses/FlowInk/ORIGIN.md; the original README lists its license as TBD.

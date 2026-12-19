@@ -1,0 +1,59 @@
+<Window x:Class="HandyScreenshot.Views.ImageEditorWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:HandyScreenshot.Controls"
+ Title="圖片編輯" Width="1220" Height="800" MinWidth="920" MinHeight="620" Background="#FF222327" Foreground="White" WindowStartupLocation="CenterOwner" WindowStyle="None" AllowDrop="True" Drop="Files_Drop" DragOver="Files_DragOver" PreviewKeyDown="Editor_KeyDown">
+ <WindowChrome.WindowChrome><WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+ <Window.Resources>
+  <Style x:Key="Tool" TargetType="Button"><Setter Property="Width" Value="34"/><Setter Property="Height" Value="32"/><Setter Property="Margin" Value="1"/><Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FF45474D"/></Trigger></Style.Triggers></Style>
+  <Style x:Key="Action" TargetType="Button"><Setter Property="Padding" Value="12,6"/><Setter Property="Margin" Value="3"/><Setter Property="Background" Value="#FF393B41"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/></Style>
+  <Style x:Key="Label" TargetType="TextBlock"><Setter Property="Foreground" Value="#FFB5B8C0"/><Setter Property="Margin" Value="0,16,0,8"/></Style>
+  <Style TargetType="TextBox"><Setter Property="Padding" Value="5,3"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <DrawingBrush x:Key="Dots" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute"><DrawingBrush.Drawing><DrawingGroup><GeometryDrawing Brush="#FF17181B"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,16,16"/></GeometryDrawing.Geometry></GeometryDrawing><GeometryDrawing Brush="#FF303237"><GeometryDrawing.Geometry><EllipseGeometry Center="8,8" RadiusX=".8" RadiusY=".8"/></GeometryDrawing.Geometry></GeometryDrawing></DrawingGroup></DrawingBrush.Drawing></DrawingBrush>
+ </Window.Resources>
+ <Border BorderBrush="#FF484A50" BorderThickness="1"><DockPanel x:Name="EditorRoot">
+  <Grid DockPanel.Dock="Top" Height="34" Background="#FF1C1D20"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="CaptionText" Text="圖片編輯" Margin="12,0" VerticalAlignment="Center"/>
+   <Button Grid.Column="1" Content="−" Style="{StaticResource Tool}" WindowChrome.IsHitTestVisibleInChrome="True" Click="Minimize_Click" ToolTip="最小化"/>
+   <Button Grid.Column="2" Content="□" Style="{StaticResource Tool}" WindowChrome.IsHitTestVisibleInChrome="True" Click="Maximize_Click" ToolTip="最大化／還原"/>
+   <Button Grid.Column="3" Content="×" Foreground="#FFFF6B6B" Style="{StaticResource Tool}" WindowChrome.IsHitTestVisibleInChrome="True" Click="Close_Click" ToolTip="關閉"/>
+  </Grid>
+  <Grid Margin="14" Background="#FF222327"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
+   <Border Background="{StaticResource Dots}" CornerRadius="12" Margin="0,0,12,0"><Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel Margin="10"><StackPanel Orientation="Horizontal" DockPanel.Dock="Left"><Button x:Name="OpenImagesButton" Content="開啟圖片" Style="{StaticResource Action}" Click="Open_Click"/><Button Content="＋ 加入圖片" Style="{StaticResource Action}" Click="AddImages_Click"/></StackPanel><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="符合畫面" Style="{StaticResource Action}" Click="Fit_Click"/><Slider x:Name="ZoomSlider" Width="85" Minimum="1" Maximum="400" Value="100" VerticalAlignment="Center" ValueChanged="Zoom_Changed"/><TextBlock x:Name="ZoomText" Text="100%" Width="44" VerticalAlignment="Center" Margin="6,0"/></StackPanel></DockPanel>
+    <ScrollViewer x:Name="CanvasScroller" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" PreviewMouseWheel="Canvas_Wheel" SizeChanged="Canvas_SizeChanged">
+     <Grid Margin="30" HorizontalAlignment="Center" VerticalAlignment="Center"><Grid.LayoutTransform><ScaleTransform x:Name="CanvasZoom"/></Grid.LayoutTransform>
+      <AdornerDecorator><Grid x:Name="ImageStage" Width="1" Height="1" Visibility="Collapsed"><Image x:Name="BaseImage" Stretch="Fill"/><controls:AnnotationCanvas x:Name="Annotations" Width="1" Height="1"/></Grid></AdornerDecorator>
+     </Grid>
+    </ScrollViewer>
+    <TextBlock x:Name="EmptyHint" Grid.Row="1" Text="開啟圖片或拖入圖片，開始標註與拼圖" Foreground="#FF92959C" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+    <Border Grid.Row="2" Background="#F5292B30" CornerRadius="8" Margin="10,6" Padding="5" HorizontalAlignment="Center"><ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"><StackPanel x:Name="EditorToolRow" Orientation="Horizontal"/></ScrollViewer></Border>
+    <Border Grid.Row="3" Background="#FF292B30" CornerRadius="8" Margin="10,0,10,10" Padding="8"><StackPanel>
+     <WrapPanel VerticalAlignment="Center">
+      <TextBlock x:Name="ToolNameText" Text="選取" Foreground="#FFB5B8C0" VerticalAlignment="Center" Margin="0,0,10,0"/>
+      <ComboBox x:Name="ModeBox" Width="125" Height="26" Visibility="Collapsed" SelectionChanged="Mode_Changed" Margin="0,0,8,0"/>
+      <TextBlock Text="粗細" VerticalAlignment="Center" Margin="0,0,5,0"/><Slider x:Name="WidthSlider" Width="75" Minimum="1" Maximum="50" Value="3" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Option_Changed" VerticalAlignment="Center"/><TextBlock Text="{Binding Value,ElementName=WidthSlider,StringFormat={}{0:0}}" Width="28" VerticalAlignment="Center" Margin="5,0"/>
+      <Border x:Name="InkPreview" Width="22" Height="22" Background="Red" BorderBrush="White" BorderThickness="1" Margin="3,0,6,0"/><UniformGrid x:Name="InkPalette" Columns="12" Rows="2" VerticalAlignment="Center"/>
+      <Button Content="刪除選取" Style="{StaticResource Action}" Click="Delete_Click"/>
+     </WrapPanel>
+     <WrapPanel x:Name="TextOptions" Visibility="Collapsed" Margin="0,6,0,0"><ComboBox x:Name="FontBox" Width="130" Height="26" SelectionChanged="TextOption_Changed"/><ComboBox x:Name="FontSizeBox" Width="55" Height="26" SelectedIndex="2" SelectionChanged="TextOption_Changed" Margin="5,0"><ComboBoxItem Content="12"/><ComboBoxItem Content="18"/><ComboBoxItem Content="24"/><ComboBoxItem Content="36"/><ComboBoxItem Content="48"/><ComboBoxItem Content="64"/></ComboBox><CheckBox x:Name="BoldBox" Content="粗體" Foreground="White" Margin="5" Click="TextFormat_Click"/><CheckBox x:Name="ItalicBox" Content="斜體" Foreground="White" Margin="5" Click="TextFormat_Click"/><CheckBox x:Name="UnderlineBox" Content="底線" Foreground="White" Margin="5" Click="TextFormat_Click"/><CheckBox x:Name="OutlineBox" Content="空心" Foreground="White" Margin="5" Click="TextFormat_Click"/></WrapPanel>
+     <StackPanel x:Name="NumberOptions" Orientation="Horizontal" Visibility="Collapsed" Margin="0,6,0,0"><TextBlock Text="編號" VerticalAlignment="Center"/><TextBox x:Name="MarkerBox" Text="1" Width="48" Margin="6,0" LostKeyboardFocus="Marker_Commit"/><CheckBox x:Name="AutoNumberBox" Content="自動遞增" Foreground="White" IsChecked="True" VerticalAlignment="Center" Click="TextFormat_Click"/></StackPanel>
+     <WrapPanel x:Name="EmojiOptions" Visibility="Collapsed" Margin="0,6,0,0"/>
+     <WrapPanel x:Name="WatermarkOptions" Visibility="Collapsed" Margin="0,6,0,0"><TextBox x:Name="WatermarkInput" Text="僅供參考" Width="150"/><ComboBox x:Name="WatermarkModeBox" Width="120" SelectedIndex="0" Margin="5,0"><ComboBoxItem Content="單一文字水印"/><ComboBoxItem Content="重複文字水印"/><ComboBoxItem Content="時間戳水印"/></ComboBox><Button Content="套用" Style="{StaticResource Action}" Click="Watermark_Click"/><Button Content="移除水印" Style="{StaticResource Action}" Click="RemoveWatermark_Click"/></WrapPanel>
+    </StackPanel></Border>
+   </Grid></Border>
+   <DockPanel Grid.Column="1">
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><TextBlock x:Name="StatusText" Foreground="#FFB5B8C0" TextWrapping="Wrap" Margin="3,0,3,8"/><WrapPanel HorizontalAlignment="Right"><Button Content="取消" Style="{StaticResource Action}" Click="Close_Click"/><Button x:Name="SaveAsButton" Content="另存" Style="{StaticResource Action}" Click="SaveAs_Click"/><Button x:Name="SaveEditorButton" Content="儲存" Style="{StaticResource Action}" Background="White" Foreground="#FF202124" Click="Save_Click"/></WrapPanel></StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="4,0">
+     <TextBlock Text="圖片與版面" FontSize="16" Margin="0,6,0,6"/>
+     <TextBlock Text="尺寸（px）" Style="{StaticResource Label}"/><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions><TextBox x:Name="OutputWidthBox" ToolTip="輸出寬度"/><TextBlock Grid.Column="1" Text="×" HorizontalAlignment="Center" VerticalAlignment="Center"/><TextBox x:Name="OutputHeightBox" Grid.Column="2" ToolTip="輸出高度"/></Grid><Button Content="套用尺寸" Style="{StaticResource Action}" Click="ResizeImage_Click"/>
+     <TextBlock Text="外邊框" Style="{StaticResource Label}"/><DockPanel><TextBlock Text="{Binding Value,ElementName=MarginSlider,StringFormat={}{0:0} px}" DockPanel.Dock="Right" Width="45"/><Slider x:Name="MarginSlider" Minimum="0" Maximum="100" Value="0" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Layout_Changed"/></DockPanel>
+     <TextBlock Text="間距" Style="{StaticResource Label}"/><DockPanel><TextBlock Text="{Binding Value,ElementName=GapSlider,StringFormat={}{0:0} px}" DockPanel.Dock="Right" Width="45"/><Slider x:Name="GapSlider" Minimum="0" Maximum="100" Value="0" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Layout_Changed"/></DockPanel>
+     <TextBlock Text="圓角" Style="{StaticResource Label}"/><DockPanel><TextBlock Text="{Binding Value,ElementName=RadiusSlider,StringFormat={}{0:0} px}" DockPanel.Dock="Right" Width="45"/><Slider x:Name="RadiusSlider" Minimum="0" Maximum="100" Value="0" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Layout_Changed"/></DockPanel>
+     <TextBlock Text="背景" Style="{StaticResource Label}"/><WrapPanel x:Name="BackgroundPalette"/>
+     <TextBlock Text="拼圖排列" Style="{StaticResource Label}"/><ComboBox x:Name="LayoutBox" Height="28" SelectedIndex="0" SelectionChanged="LayoutMode_Changed"><ComboBoxItem Content="水平排列"/><ComboBoxItem Content="垂直排列"/><ComboBoxItem Content="格狀排列"/></ComboBox><StackPanel Orientation="Horizontal" Margin="0,8"><TextBlock Text="格狀欄數" VerticalAlignment="Center"/><ComboBox x:Name="ColumnsBox" Width="60" SelectedIndex="1" Margin="8,0" SelectionChanged="LayoutMode_Changed"><ComboBoxItem Content="1"/><ComboBoxItem Content="2"/><ComboBoxItem Content="3"/><ComboBoxItem Content="4"/></ComboBox></StackPanel>
+     <TextBlock Text="已加入圖片" Style="{StaticResource Label}"/><ListBox x:Name="SourceList" Height="120" Background="#FF191A1D" Foreground="White" BorderThickness="0"/><Button Content="移除選取圖片" Style="{StaticResource Action}" Click="RemoveSource_Click"/>
+     <TextBlock Text="Ctrl+S 儲存 · Ctrl+Z 復原&#10;Ctrl+滾輪縮放 · Delete 刪除物件" Foreground="#FF92959C" TextWrapping="Wrap" Margin="0,18"/>
+    </StackPanel></ScrollViewer>
+   </DockPanel>
+  </Grid>
+ </DockPanel></Border>
+</Window>
