@@ -197,9 +197,10 @@
      <TextBlock Text="選好後點圖片放置" Foreground="#FFADB0B8" VerticalAlignment="Center" Margin="10,0,4,0"/>
     </StackPanel>
     <StackPanel x:Name="WatermarkToolRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
-     <ComboBox x:Name="WatermarkTypeBox" Width="110" Height="28" VerticalAlignment="Center" SelectedIndex="0" ToolTip="浮水印類型" SelectionChanged="WatermarkType_Changed"><ComboBoxItem Content="簡單水印"/><ComboBoxItem Content="時間戳水印"/></ComboBox>
+     <ComboBox x:Name="WatermarkTypeBox" Width="120" Height="28" VerticalAlignment="Center" SelectedIndex="0" ToolTip="浮水印類型" SelectionChanged="WatermarkType_Changed"><ComboBoxItem Content="簡單水印"/><ComboBoxItem Content="時間戳水印"/><ComboBoxItem Content="BgInfo 系統資訊"/></ComboBox>
      <TextBox x:Name="WatermarkTextBox" Text="僅供參考" Width="140" Height="28" VerticalAlignment="Center" Padding="6,3" Margin="6,0,0,0" MaxLength="120" ToolTip="浮水印文字；按 Enter 套用"/>
      <TextBlock x:Name="TimestampHint" Text="目前日期時間 · 右下角" Foreground="#FFADB0B8" VerticalAlignment="Center" Margin="6,0" Visibility="Collapsed"/>
+     <TextBlock x:Name="BgInfoHint" Text="電腦、帳戶、Windows、CPU、記憶體、網路與磁碟 · 右下角" Foreground="#FFADB0B8" VerticalAlignment="Center" Margin="6,0" Visibility="Collapsed"/>
      <ComboBox x:Name="WatermarkLayoutBox" Width="100" Height="28" Margin="6,0,0,0" VerticalAlignment="Center" SelectedIndex="0" ToolTip="浮水印顯示方式"><ComboBoxItem Content="單一水印"/><ComboBoxItem Content="重複（稀疏）"/><ComboBoxItem Content="重複（密集）"/></ComboBox>
      <TextBlock Text="角度" Foreground="White" VerticalAlignment="Center" Margin="10,0,5,0"/>
      <ComboBox x:Name="WatermarkAngleBox" Width="65" Height="28" VerticalAlignment="Center" SelectedIndex="1">

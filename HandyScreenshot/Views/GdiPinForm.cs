@@ -92,6 +92,7 @@ namespace HandyScreenshot.Views
             _contextMenu = new ContextMenuStrip();
             _contextMenu.Items.Add("複製", null, async (_, _) => await CopyAsync());
             _contextMenu.Items.Add("另存新檔…", null, async (_, _) => await SaveAsync());
+            _contextMenu.Items.Add("加入拼圖畫布", null, (_, _) => PuzzleBoardForm.AddImage(_image));
             _contextMenu.Items.Add(new ToolStripSeparator());
             _horizontalItem = AddArrangeItem("選取圖片水平並排", true, false);
             _horizontalStretchItem = AddArrangeItem("水平並排並拉伸至第一張大小", true, true);

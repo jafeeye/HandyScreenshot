@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace HandyScreenshot.Controls
 {
-    public enum WatermarkLayout { Center, Repeat, RepeatDense, BottomRight }
+    public enum WatermarkLayout { Center, Repeat, RepeatDense, BottomRight, InfoBottomRight }
     public sealed class WatermarkAnnotation : FrameworkElement
     {
         public string Text { get; }
@@ -14,7 +14,7 @@ namespace HandyScreenshot.Controls
         public WatermarkLayout Layout { get; }
         public WatermarkAnnotation(string text, double angle, double fontSize, double opacity, WatermarkLayout layout = WatermarkLayout.Center)
         {
-            Text = text; Angle = layout == WatermarkLayout.BottomRight ? 0 : angle; FontSize = fontSize; Opacity = opacity; Layout = layout;
+            Text = text; Angle = layout is WatermarkLayout.BottomRight or WatermarkLayout.InfoBottomRight ? 0 : angle; FontSize = fontSize; Opacity = opacity; Layout = layout;
             IsHitTestVisible = false;
         }
         protected override void OnRender(DrawingContext drawing)
@@ -28,7 +28,7 @@ namespace HandyScreenshot.Controls
             var bounds = geometry.Bounds;
             var edge = new Pen(Brushes.Black, .8);
             drawing.PushClip(new RectangleGeometry(new Rect(RenderSize)));
-            if (Layout == WatermarkLayout.BottomRight)
+            if (Layout is WatermarkLayout.BottomRight or WatermarkLayout.InfoBottomRight)
             {
                 var margin = Math.Min(FontSize * .5, Math.Min(ActualWidth, ActualHeight) * .06);
                 var fit = Math.Min(1, Math.Min((ActualWidth - margin * 2) / Math.Max(1, bounds.Width), (ActualHeight - margin * 2) / Math.Max(1, bounds.Height)));

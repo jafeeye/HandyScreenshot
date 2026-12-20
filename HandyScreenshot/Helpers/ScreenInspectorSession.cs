@@ -11,6 +11,7 @@ namespace HandyScreenshot.Helpers
     {
         public static ScreenInspectorSession? Current { get; private set; }
         private readonly List<ScreenInspectorWindow> _windows = new();
+        private readonly List<Color> _paletteColors = new();
         private readonly Window _owner;
         private readonly bool _resumeCapture;
         private bool _closing;
@@ -18,6 +19,14 @@ namespace HandyScreenshot.Helpers
         public bool IsColorPicker { get; }
         public bool IsFrozen { get; private set; }
         public Color? SelectedColor { get; set; }
+        public IReadOnlyList<Color> PaletteColors => _paletteColors;
+
+        public void AddSelectedColorToPalette()
+        {
+            if (SelectedColor is not Color color) return;
+            _paletteColors.Add(color);
+            foreach (var window in _windows) window.RefreshPalette();
+        }
 
         public void PickColor(bool rgb = false)
         {

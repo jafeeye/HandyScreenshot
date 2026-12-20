@@ -28,8 +28,17 @@
                     <TextBlock x:Name="CoordinateText" Foreground="#FFADB0B8" FontSize="12" Margin="0,6,0,0"/>
                     <TextBlock x:Name="HintText" Foreground="White" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     <StackPanel x:Name="CopyControls" Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button Content="加入色盤" Padding="8,3" Margin="0,0,6,0" Click="AddToPalette_Click"/>
                         <Button Content="複製 HEX" Padding="8,3" Margin="0,0,6,0" Click="CopyHex_Click"/>
                         <Button Content="複製 RGB" Padding="8,3" Click="CopyRgb_Click"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PaletteSection" Visibility="Collapsed" Margin="0,8,0,0">
+                        <TextBlock Text="已選顏色（依加入順序）" Foreground="#FFADB0B8" FontSize="11" Margin="0,0,0,4"/>
+                        <Border Background="#FF191A1D" CornerRadius="3" Padding="5" MaxHeight="100">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <WrapPanel x:Name="PalettePanel"/>
+                            </ScrollViewer>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </Border>

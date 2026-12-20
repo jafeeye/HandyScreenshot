@@ -297,13 +297,14 @@ namespace HandyScreenshot.Views
   private void ApplyWatermark_Click(object s, RoutedEventArgs e)
   {
    var timestamp = WatermarkTypeBox.SelectedIndex == 1;
-   if (!timestamp && string.IsNullOrWhiteSpace(WatermarkTextBox.Text)) { WatermarkStatusText.Text = "請輸入文字"; return; }
+   var bgInfo = WatermarkTypeBox.SelectedIndex == 2;
+   if (!timestamp && !bgInfo && string.IsNullOrWhiteSpace(WatermarkTextBox.Text)) { WatermarkStatusText.Text = "請輸入文字"; return; }
    EnsureEditing();
    EditHost.UpdateLayout();
    var angle = double.Parse((string)((ComboBoxItem)WatermarkAngleBox.SelectedItem).Tag, CultureInfo.InvariantCulture);
    var size = double.Parse((string)((ComboBoxItem)WatermarkSizeBox.SelectedItem).Content, CultureInfo.InvariantCulture);
-   var text = timestamp ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Taipei Standard Time")).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) : WatermarkTextBox.Text;
-   var layout = timestamp ? WatermarkLayout.BottomRight : WatermarkLayoutBox.SelectedIndex == 2 ? WatermarkLayout.RepeatDense : WatermarkLayoutBox.SelectedIndex == 1 ? WatermarkLayout.Repeat : WatermarkLayout.Center;
+   var text = timestamp ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Taipei Standard Time")).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) : bgInfo ? BgInfoWatermarkInfo.CreateText() : WatermarkTextBox.Text;
+   var layout = timestamp ? WatermarkLayout.BottomRight : bgInfo ? WatermarkLayout.InfoBottomRight : WatermarkLayoutBox.SelectedIndex == 2 ? WatermarkLayout.RepeatDense : WatermarkLayoutBox.SelectedIndex == 1 ? WatermarkLayout.Repeat : WatermarkLayout.Center;
    AnnotationBoard.SetWatermark(text, angle, size * Vm.MonitorInfo.ScaleX, WatermarkOpacitySlider.Value / 100, layout);
    AnnotationBoard.Tool = AnnotationTool.None;
    _selectedNumberButton?.ClearValue(Control.BackgroundProperty); _selectedNumberButton = null;
@@ -341,9 +342,13 @@ namespace HandyScreenshot.Views
   {
    if (!_annotationControlsReady) return;
    var timestamp = WatermarkTypeBox.SelectedIndex == 1;
-   WatermarkTextBox.Visibility = timestamp ? Visibility.Collapsed : Visibility.Visible;
+   var bgInfo = WatermarkTypeBox.SelectedIndex == 2;
+   WatermarkTextBox.Visibility = timestamp || bgInfo ? Visibility.Collapsed : Visibility.Visible;
    TimestampHint.Visibility = timestamp ? Visibility.Visible : Visibility.Collapsed;
-   WatermarkLayoutBox.IsEnabled = !timestamp; WatermarkAngleBox.IsEnabled = !timestamp;
+   BgInfoHint.Visibility = bgInfo ? Visibility.Visible : Visibility.Collapsed;
+   WatermarkLayoutBox.Visibility = bgInfo ? Visibility.Collapsed : Visibility.Visible;
+   WatermarkAngleBox.Visibility = bgInfo ? Visibility.Collapsed : Visibility.Visible;
+   WatermarkLayoutBox.IsEnabled = !timestamp && !bgInfo; WatermarkAngleBox.IsEnabled = !timestamp && !bgInfo;
    WatermarkStatusText.Text = "";
   }
   private void Number_Click(object s, RoutedEventArgs e)
