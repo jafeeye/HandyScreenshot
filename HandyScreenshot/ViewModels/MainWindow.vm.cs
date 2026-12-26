@@ -78,8 +78,17 @@ namespace HandyScreenshot.ViewModels
 
         private ReadOnlyRect DetectRectFromPhysicalPoint(int physicalX, int physicalY)
         {
+            // All monitor overlays receive the shared mouse stream. Only the
+            // overlay whose physical monitor contains the cursor may update its
+            // selection; otherwise a window from a neighboring monitor can win.
+            if (!MonitorInfo.PhysicalScreenRect.Contains(physicalX, physicalY))
+                return ReadOnlyRect.Zero;
             var rect = _detector.GetByPhysicalPoint(physicalX, physicalY);
-            return !rect.IsEmpty && rect.Width > 2 && rect.Height > 2 && MonitorInfo.PhysicalScreenRect.IntersectsWith(rect)
+            var centerX = rect.IsEmpty ? int.MinValue : rect.X + rect.Width / 2;
+            var centerY = rect.IsEmpty ? int.MinValue : rect.Y + rect.Height / 2;
+            return !rect.IsEmpty && rect.Width > 2 && rect.Height > 2 &&
+                MonitorInfo.PhysicalScreenRect.Contains(centerX, centerY) &&
+                MonitorInfo.PhysicalScreenRect.IntersectsWith(rect)
                 ? rect
                 : ReadOnlyRect.Zero;
         }

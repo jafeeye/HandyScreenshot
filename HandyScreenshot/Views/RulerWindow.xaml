@@ -15,6 +15,8 @@
         </Style>
     </Window.Resources>
     <Window.ContextMenu><ContextMenu>
+        <MenuItem x:Name="CentimeterMenu" Header="公分顯示（依系統 DPI 換算）" IsCheckable="True" Click="Centimeter_Click"/>
+        <Separator/>
         <MenuItem Header="新增一把尺" Click="AddRuler_Click"/>
         <MenuItem Header="切換垂直／水平尺" Click="VerticalRuler_Click"/>
         <MenuItem Header="回到水平" Click="ResetRotation_Click"/>

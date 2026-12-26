@@ -262,6 +262,7 @@ namespace HandyScreenshot
             DesktopNotes.Close();
             TextConversionTool.Shutdown();
             ScreenshotHelper.EndCapture();
+            ScreenshotHelper.CloseReusableCaptureWindows();
             DesktopIcons.RestoreOriginalVisibility();
             _hotKeyRegistration?.Dispose();
             if (_trayIcon != null)

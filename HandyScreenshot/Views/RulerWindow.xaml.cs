@@ -35,6 +35,8 @@ namespace HandyScreenshot.Views
             {
                 window._lengthPixels=source._lengthPixels;
                 window._rotationAngle=source._rotationAngle;
+                window.RulerSurface.UseCentimeters=source.RulerSurface.UseCentimeters;
+                window.CentimeterMenu.IsChecked=source.RulerSurface.UseCentimeters;
             }
             var monitors = MonitorHelper.GetMonitorInfos();
             var monitor = monitors.FirstOrDefault(m => m.PhysicalScreenRect.Contains(x, y))
@@ -64,7 +66,16 @@ namespace HandyScreenshot.Views
             LocationChanged += (_, _) => RulerSurface.InvalidateVisual();
         }
 
-        private void UpdateLabel(int? pixel = null) => PositionText.Text = $"{pixel ?? _lengthPixels} px · {_rotationAngle:0.#}°";
+        private void UpdateLabel(int? pixel = null) => PositionText.Text = RulerSurface.UseCentimeters
+            ? $"{(pixel ?? _lengthPixels) / RulerSurface.PixelsPerCentimeter:0.00} cm · {_rotationAngle:0.#}°"
+            : $"{pixel ?? _lengthPixels} px · {_rotationAngle:0.#}°";
+
+        private void Centimeter_Click(object sender, RoutedEventArgs e)
+        {
+            RulerSurface.UseCentimeters = CentimeterMenu.IsChecked;
+            RulerSurface.InvalidateVisual();
+            UpdateLabel();
+        }
 
         private MonitorInfo CurrentMonitor()
         {

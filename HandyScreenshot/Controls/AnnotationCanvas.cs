@@ -44,6 +44,21 @@ namespace HandyScreenshot.Controls
         public BitmapSource? SourceImage { get; set; }
         public void UpdateSourceImage(BitmapSource source) { SourceImage=source; _mosaicBrush=null; }
 
+        internal void ClearForCaptureReuse()
+        {
+            Children.Clear();
+            _undo.Clear();
+            _redo.Clear();
+            _watermark = null;
+            _timestampWatermark = null;
+            _current = null;
+            _stroke = null;
+            _activeText = null;
+            _mosaicBrush = null;
+            Tool = AnnotationTool.None;
+            WatermarksChanged?.Invoke(this, EventArgs.Empty);
+        }
+
         private AnnotationTool _tool;
         public AnnotationTool Tool { get => _tool; set { if (_tool != value) { ClearSelection(); _tool = value; Cursor = value == AnnotationTool.Select ? Cursors.Arrow : Cursors.Cross; } } }
         public double PixelsPerDipX { get; set; } = 1;

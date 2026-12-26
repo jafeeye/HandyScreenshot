@@ -24,7 +24,16 @@ namespace HandyScreenshot.Views
   private bool _timestampDefaultApplied, _timestampDefaultQueued;
   private Button? _selectedNumberButton;
   private Button? _selectedEmojiButton;
+  private ScreenshotState? _observedState;
   public MainWindow(){InitializeComponent();BuildEmojiPalette();BuildAnnotationOptions();_selectionShapeReady=true;CaptureToolbarLayout.Load().Apply(MainToolRow);TimestampWatermarkButton.IsChecked=TimestampWatermarkPreference.IsEnabled;AnnotationBoard.WatermarksChanged+=(_,_)=>TimestampWatermarkButton.IsChecked=AnnotationBoard.HasTimestampWatermark;AnnotationBoard.WatermarksChanged+=(_,_)=>UpdateVersionStampMargin();Loaded+=OnLoaded;PreviewKeyDown+=OnKeyDown;}
+  internal bool CanReuseCaptureWindow => !_editing && !_saving;
+  internal void BeginCapture(MainWindowViewModel vm)
+  {
+   _timestampDefaultApplied=false;_timestampDefaultQueued=false;_editing=false;_saving=false;
+   HideSecondaryRows();CaptureToolbarLayout.Load().Apply(MainToolRow);
+   DataContext=vm;
+   if(IsLoaded)AttachCaptureState();
+  }
   internal void ApplyCaptureToolbarLayout(){HideSecondaryRows();CaptureToolbarLayout.Load().Apply(MainToolRow);if(DataContext is MainWindowViewModel)RefreshSelection();}
   private MainWindowViewModel Vm=>(MainWindowViewModel)DataContext;
   internal bool OwnsEditorInput(int x, int y)
@@ -40,12 +49,25 @@ namespace HandyScreenshot.Views
   }
   private void OnLoaded(object s, RoutedEventArgs e)
   {
-   Vm.State.ScreenshotRect.RectChanged += RectChanged;
-   Vm.State.PropertyChanged += (_, args) =>
-   {
-    if (args.PropertyName == nameof(ScreenshotState.Mode)) RefreshSelection();
-   };
+   AttachCaptureState();
+  }
+  private void CaptureState_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+  { if (args.PropertyName == nameof(ScreenshotState.Mode) && _observedState != null) RefreshSelection(); }
+  private void AttachCaptureState()
+  {
+   if (DataContext is not MainWindowViewModel vm || ReferenceEquals(_observedState, vm.State)) return;
+   DetachCaptureState();
+   _observedState = vm.State;
+   _observedState.ScreenshotRect.RectChanged += RectChanged;
+   _observedState.PropertyChanged += CaptureState_PropertyChanged;
    RefreshSelection();
+  }
+  private void DetachCaptureState()
+  {
+   if (_observedState == null) return;
+   _observedState.ScreenshotRect.RectChanged -= RectChanged;
+   _observedState.PropertyChanged -= CaptureState_PropertyChanged;
+   _observedState = null;
   }
   private void RefreshSelection()
   {
@@ -113,16 +135,23 @@ namespace HandyScreenshot.Views
     var crop=CropSelection(false);SelectionImage.Source=crop;AnnotationBoard.UpdateSourceImage(crop);
    }
   }
-  internal void ReleaseCaptureImages()
+  internal void ReleaseCaptureImages(bool reusable = false)
   {
    SelectionImage.Source = null;
    AnnotationBoard.SourceImage = null;
    AnnotationBoard.EmojiSource = null;
+   AnnotationBoard.ClearForCaptureReuse();
+   DetachCaptureState();
+   DataContext = null;
+   if (reusable)
+   {
+    Toolbar.Visibility=Visibility.Collapsed;SizeBadge.Visibility=Visibility.Collapsed;SelectionShapeControls.Visibility=Visibility.Collapsed;
+    EditHost.Visibility=Visibility.Collapsed;
+    return;
+   }
    ClipBox.ReleaseCaptureResources();
    BindingOperations.ClearAllBindings(ClipBox);
    Loaded -= OnLoaded;
-   Vm.State.ScreenshotRect.RectChanged -= RectChanged;
-   DataContext = null;
   }
   private void ShowCursor_Click(object s,RoutedEventArgs e)
   {

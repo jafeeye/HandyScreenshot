@@ -15,6 +15,8 @@ namespace HandyScreenshot.Controls
         public static readonly DependencyProperty IsReversedProperty = DependencyProperty.Register(nameof(IsReversed), typeof(bool), typeof(ScreenRuler), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
         public bool IsReversed { get => (bool)GetValue(IsReversedProperty); set => SetValue(IsReversedProperty, value); }
         public double AxisPixelsPerDip { get; set; }
+        public bool UseCentimeters { get; set; }
+        public double PixelsPerCentimeter => (AxisPixelsPerDip > 0 ? AxisPixelsPerDip : VisualTreeHelper.GetDpi(this).DpiScaleX) * 96 / 2.54;
         public event Action<int?>? PositionChanged;
         private double? _pointer;
         private static readonly Brush Ink = new SolidColorBrush(Color.FromRgb(67, 47, 18));
@@ -31,15 +33,17 @@ namespace HandyScreenshot.Controls
             // must not affect the distance between the marks.
             var majorStep = 50 * (int)Math.Ceiling(scale);
             var pen = new Pen(Ink, 1 / (IsVertical ? dpi.DpiScaleX : dpi.DpiScaleY));
-            for (var pixel = 0; pixel <= length; pixel += 5)
+            var step = UseCentimeters ? PixelsPerCentimeter / 10 : 5;
+            for (var index = 0; index * step <= length; index++)
             {
+                var pixel = index * step;
                 var offset = IsReversed ? (length - pixel - .5) / scale : (pixel + .5) / scale;
-                var tickLength = pixel % 50 == 0 ? 22 : pixel % 10 == 0 ? 14 : 8;
+                var tickLength = UseCentimeters ? (index % 10 == 0 ? 22 : index % 5 == 0 ? 14 : 8) : pixel % 50 == 0 ? 22 : pixel % 10 == 0 ? 14 : 8;
                 var edge = IsVertical ? ActualWidth : ActualHeight;
                 drawing.DrawLine(pen, IsVertical ? new Point(IsReversed ? edge : 0, offset) : new Point(offset, IsReversed ? edge : 0),
                     IsVertical ? new Point(IsReversed ? edge - tickLength : tickLength, offset) : new Point(offset, IsReversed ? edge - tickLength : tickLength));
-                if (pixel % majorStep != 0) continue;
-                var label = new FormattedText(pixel.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture,
+                if (UseCentimeters ? index % 10 != 0 : pixel % majorStep != 0) continue;
+                var label = new FormattedText((UseCentimeters ? index / 10.0 : pixel).ToString("0", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture,
                     FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, Ink, dpi.PixelsPerDip);
                 // Keep end labels inside the ruler instead of clipping the last digit.
                 var labelLength = IsVertical ? label.Height : label.Width;

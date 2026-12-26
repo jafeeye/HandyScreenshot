@@ -1,4 +1,4 @@
-# HandyScreenshot
+# qshot
 
 打照一款基於Windows 最好用的截圖軟體!!
 
@@ -56,16 +56,33 @@
 - 開源類
 
   - snow-shot https://github.com/mg-chao/snow-shot Rust Win/macOS
-- SnapNeo C++ Win
+  
+  - SnapNeo C++ Win
+  
   - YGShot C++ Win
-- SnowAir https://github.com/CM-idea/SnowAir C++/Win
+  
+  - SnowAir https://github.com/CM-idea/SnowAir C++/Win
+  
   - eSearch https://github.com/xushengfeng/eSearch
-- SunnyCapture https://github.com/XMuli/Sunny QT/C++ Win/Linux/macOS
+  
+  - SunnyCapture https://github.com/XMuli/Sunny QT/C++ Win/Linux/macOS
+  
   - MarkShot LInux Rust https://github.com/jswysnemc/mark-shot
-- Captura https://github.com/MathewSachin/Captura
+  
+  - Captura https://github.com/MathewSachin/Captura
+  
   - GifCapture https://github.com/chenjing1294/GifCapture
-- SnapFind https://github.com/Loecedas/SnapFind C# Win *截图 OCR 识别与搜索工具*
+  
+  - SnapFind https://github.com/Loecedas/SnapFind C# Win *截图 OCR 识别与搜索工具*
+  
   - PicViewer https://gitee.com/rgyxh/picviewer/releases 看圖參考圖軟體
+  
+    | 金山截圖 3.3                                                 | QQ截图 3.0 (OCR)                                             | Snipaste  | Capture .NET | PixPin    |
+    | ------------------------------------------------------------ | ------------------------------------------------------------ | --------- | ------------ | --------- |
+    | ![image-20261221230401540](C:\Users\PIN\Desktop\git\HandyScreenshot-Native-Source\README\image-20261221230401540.png) | ![image-20261221231108855](C:\Users\PIN\Desktop\git\HandyScreenshot-Native-Source\README\image-20261221231108855.png) | 约 1.2 MB | 是           | 是（MIT） |
+    | I                                                            |                                                              |           |              |           |
+    |                                                              |                                                              |           |              |           |
+  
 - TINKER https://github.com/liriliri/tinker TypeScript Win/MacOS/Linux 開源桌面效率工具箱
 
 
@@ -73,7 +90,7 @@
 
 - 快速鍵小抄：FlyKey鍵指如飛/Cheatsheet
 
-- 效率工具：RunAny/Quicker
+- 效率工具：RunAny/Quicker/[不忙盒子](https://github.com/bm-qihengzhi/BmScriptsBox)/uTools
 
 - 搜尋工具：Everything/[WinShun](https://github.com/LingCore/WinShun)/Lertaro C# Win
 
@@ -83,19 +100,21 @@
 
 - 螢幕標註&白板：[Markon](https://github.com/ifer47/markeron )/IPEVO Annotator/Screenink/水豚鼠标助手/[Inkeys](https://github.com/Alan-CRL/Inkeys/)/glnk/ppinkS (C#)/準教鞭x/OpenBoard/ZoomIt/[viz-annotate](https://github.com/gupingan/viz-annotate) (Rust+Tauri) /
 
-  | 水豚鼠标助手(閉源)(60M)            | Markon                                                       | IPEVO Annotato | Epic.Pen | Screenink |
-  | ---------------------------------- | ------------------------------------------------------------ | -------------- | -------- | --------- |
-  | ![image-158](images/image-158.png) | ![image-20261220094628090](C:\Users\PIN\AppData\Roaming\Typora\typora-user-images\image-20261220094628090.png) | 约 1.2 MB      | 是       | 是（MIT） |
-  | Inkeys                             | 準教鞭                                                       | ZoomIt         |          |           |
-  |                                    |                                                              |                |          |           |
+- 拼圖工具：PureRef
+
+  | 水豚鼠标助手(閉源)(60M)            | Markon                                                       | IPEVO Annotato                                               | Epic.Pen                                                     | Screenink |
+  | ---------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ | --------- |
+  | ![image-158](images/image-158.png) | ![image-20261220094628090](C:\Users\PIN\AppData\Roaming\Typora\typora-user-images\image-20261220094628090.png) | <img src="https://cdn.shopify.com/s/files/1/0757/7131/4468/files/software-annotator-feature-advanced_tools.jpg?v=1705906262" alt="software-annotator-feature-advanced_tools" style="zoom:67%;" /> | 是                                                           | 是（MIT） |
+  | Inkeys                             | 準教鞭                                                       | ZoomIt                                                       | Pointofix                                                    |           |
+  |                                    |                                                              |                                                              | <img src="C:\Users\PIN\Desktop\git\HandyScreenshot-Native-Source\README\image-20261222001627332.png" alt="image-20261222001627332" style="zoom:33%;" /> |           |
 
 - 尺：ScreenRuler/WinImage
 
-| ScreenRuler |      |      |      |      |      |
-| ----------- | ---- | ---- | ---- | ---- | ---- |
-|             |      |      |      |      |      |
-|             |      |      |      |      |      |
-|             |      |      |      |      |      |
+| ScreenRuler | WndSizer                                                     | YKRuler | ScreenRuler |      |      |
+| ----------- | ------------------------------------------------------------ | ------- | ----------- | ---- | ---- |
+|             | <img src="C:\Users\PIN\Desktop\git\HandyScreenshot-Native-Source\README\image-20261222002153166.png" alt="image-20261222002153166" style="zoom: 25%;" /> |         |             |      |      |
+|             |                                                              |         |             |      |      |
+|             |                                                              |         |             |      |      |
 
 其他工具：ConvertZZ/PaperTodo 极简windows便签 https://meta.appinn.net/t/topic/87156 c#
 
