@@ -5,6 +5,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Reactive.Concurrency;
@@ -23,14 +24,18 @@ namespace HandyScreenshot.Helpers
     public static class ScreenshotHelper
     {
         private static readonly List<MainWindow> CaptureWindows = new();
+        private static readonly Dictionary<IntPtr, MainWindow> ReusableCaptureWindows = new();
+        private static readonly List<RectDetector> ActiveDetectors = new();
         private static IDisposable? _captureSubscription;
+        private static CaptureEscapeListener? _escapeListener;
         private static bool _capturing;
+        private static int _captureGeneration;
         internal static string? ExplorerCaptureFolder { get; private set; }
         private static Action? _captureEnded;
         internal static void StartExplorerCapture(string folder,Action ended)
         {
             EndCapture();ExplorerCaptureFolder=Path.GetFullPath(folder);_captureEnded=ended;
-            try{StartScreenshotCore(null);}catch{EndCapture();throw;}
+            _ = StartScreenshotCoreAsync(null);
         }
         private static bool _captureSuspended;
         private static CursorSnapshot? _cursorSnapshot;
@@ -92,73 +97,140 @@ namespace HandyScreenshot.Helpers
             SuspendedWindows.Clear();
         }
 
-        public static void StartScreenshot() => StartScreenshotCore(null);
-        public static void StartScreenshot(ReadOnlyRect region) => StartScreenshotCore(region);
+        public static void StartScreenshot() => _ = StartScreenshotCoreAsync(null);
+        public static void StartScreenshot(ReadOnlyRect region) => _ = StartScreenshotCoreAsync(region);
 
-        private static void StartScreenshotCore(ReadOnlyRect? initialRegion)
+        private static async Task StartScreenshotCoreAsync(ReadOnlyRect? initialRegion)
         {
             if (App.IsExiting) return;
             if (GifRecorderWindow.Current != null) { GifRecorderWindow.Current.Activate(); return; }
             if (_capturing) return;
+            var generation = Interlocked.Increment(ref _captureGeneration);
             MemoryProbe.Record("capture-start", CaptureWindows.Count);
-            _cursorSnapshot?.Dispose(); _cursorSnapshot=CursorSnapshot.Capture();
-            if(DesktopIcons.TryGetHidden(out var iconsHidden))CaptureAppearance.Current.DesktopIconsHidden=iconsHidden;
             _capturing = true;
-            var monitorInfos = App.MemoryProbeEnabled && App.ProbePrimaryMonitorOnly
-                ? MonitorHelper.GetMonitorInfos().Where(m => m.IsPrimaryScreen).ToArray()
-                : MonitorHelper.GetMonitorInfos().ToArray();
-
-            var detector = new RectDetector();
-            detector.BeginSnapshot(monitorInfos
-                .Select(item => item.PhysicalScreenRect)
-                .Aggregate((acc, item) => acc.Union(item)));
-
-            var mouseEventSource = CreateMouseEventSource();
-            // Capture every monitor before displaying the first selection overlay.
-            var floating = FloatingToolboxWindow.Current;
-            var restoreFloating = floating?.IsVisible == true;
-            if (restoreFloating) floating!.Hide();
-            Dictionary<IntPtr, BitmapSource> backgrounds;
-            try { backgrounds = monitorInfos.ToDictionary(monitor => monitor.Handle, monitor => CaptureScreen(monitor.PhysicalScreenRect)); }
-            finally { if (restoreFloating) floating!.Show(); }
-            MemoryProbe.Record("backgrounds-captured", CaptureWindows.Count, monitorInfos.Sum(m => (long)m.PhysicalScreenRect.Width * m.PhysicalScreenRect.Height * 4));
-
-            foreach (var monitorInfo in monitorInfos)
+            try
             {
-                var vm = new MainWindowViewModel(
-                    mouseEventSource,
-                    backgrounds[monitorInfo.Handle],
-                    monitorInfo,
-                    detector);
+                try { _escapeListener = new CaptureEscapeListener(EndCapture); }
+                catch { _escapeListener = null; }
+                _cursorSnapshot?.Dispose(); _cursorSnapshot=CursorSnapshot.Capture();
+                if(DesktopIcons.TryGetHidden(out var iconsHidden))CaptureAppearance.Current.DesktopIconsHidden=iconsHidden;
+                var monitorInfos = App.MemoryProbeEnabled && App.ProbePrimaryMonitorOnly
+                    ? MonitorHelper.GetMonitorInfos().Where(m => m.IsPrimaryScreen).ToArray()
+                    : MonitorHelper.GetMonitorInfos().ToArray();
+                if (monitorInfos.Length == 0) throw new InvalidOperationException("找不到可擷取的螢幕。");
+                var activeMonitorHandles = monitorInfos.Select(m => m.Handle).ToHashSet();
+                foreach (var staleHandle in ReusableCaptureWindows.Keys.Where(handle => !activeMonitorHandles.Contains(handle)).ToArray())
+                {
+                    var staleWindow = ReusableCaptureWindows[staleHandle];
+                    ReusableCaptureWindows.Remove(staleHandle);
+                    staleWindow.Close();
+                    staleWindow.ReleaseCaptureImages();
+                }
 
-                var window = new MainWindow { DataContext = vm };
-                SetWindowRect(window, monitorInfo.PhysicalScreenRect);
-                window.Loaded += WindowOnLoaded;
-                window.Show();
-                CaptureWindows.Add(window);
+                var detector = new RectDetector();
+                ActiveDetectors.Add(detector);
+                var fullRect = monitorInfos.Select(item => item.PhysicalScreenRect).Aggregate((acc, item) => acc.Union(item));
+                // Build the fast Win32 fallback before any overlay is shown.
+                // The first mouse move must be able to detect a window even
+                // while the optional UI Automation scan is still starting.
+                detector.PrepareWindowSnapshot(fullRect);
+                var floating = FloatingToolboxWindow.Current;
+                var restoreFloating = floating?.IsVisible == true;
+                if (restoreFloating) floating!.Hide();
 
-                // Start with an empty selection on every monitor. In particular,
-                // avoid applying a stale automatic-detection rectangle as the
-                // new capture's initial fixed region.
-                vm.State.ResetToFullScreenSelection();
-                vm.Initialize();
-                if (initialRegion is ReadOnlyRect selected) vm.State.SelectRegion(selected);
+                Dictionary<IntPtr, BitmapSource> backgrounds;
+                try
+                {
+                    // GDI capture and WIC bitmap creation are independent of WPF controls.
+                    // Run them off the dispatcher so the hotkey can return to the message pump.
+                    backgrounds = await Task.Run(() =>
+                    {
+                        DwmFlush();
+                        return monitorInfos.ToDictionary(monitor => monitor.Handle,
+                            monitor => CaptureScreen(monitor.PhysicalScreenRect));
+                    });
+                }
+                finally { if (restoreFloating && floating!.IsLoaded) floating.Show(); }
+
+                if (generation != Volatile.Read(ref _captureGeneration) || !_capturing) return;
+                MemoryProbe.Record("backgrounds-captured", CaptureWindows.Count, monitorInfos.Sum(m => (long)m.PhysicalScreenRect.Width * m.PhysicalScreenRect.Height * 4));
+                var mouseEventSource = CreateMouseEventSource();
+                foreach (var monitorInfo in monitorInfos)
+                {
+                    var vm = new MainWindowViewModel(mouseEventSource, backgrounds[monitorInfo.Handle], monitorInfo, detector);
+                    MainWindow window;
+                    if (ReusableCaptureWindows.Remove(monitorInfo.Handle, out var reusable))
+                    {
+                        window = reusable;
+                        window.BeginCapture(vm);
+                    }
+                    else
+                    {
+                        window = new MainWindow { DataContext = vm };
+                        window.Loaded += WindowOnLoaded;
+                    }
+                    SetWindowRect(window, monitorInfo.PhysicalScreenRect);
+                    window.Show();
+                    CaptureWindows.Add(window);
+                    vm.State.ResetToFullScreenSelection();
+                    vm.Initialize();
+                    if (initialRegion is ReadOnlyRect selected) vm.State.SelectRegion(selected);
+                    MemoryProbe.Record("capture-overlay-ready", CaptureWindows.Count);
+                    // Let WPF paint the first monitor before constructing another overlay.
+                    await Task.Yield();
+                    if (generation != Volatile.Read(ref _captureGeneration) || !_capturing) return;
+                }
+
+                if (restoreFloating) floating!.Activate();
+                if (ClockWindow.Current?.IsVisible == true) ClockWindow.Current.Activate();
+                MemoryProbe.Record("capture-windows-shown", CaptureWindows.Count,
+                    gdiObjects: GetGuiResourceCount(0), userObjects: GetGuiResourceCount(1));
+
+                // Start optional UI Automation only after selection is on screen.
+                // Do this from a pool thread instead of Dispatcher.Background: the
+                // mouse hook can continuously fill the dispatcher queue while the
+                // user moves the cursor, which otherwise prevented object detection.
+                _ = Task.Run(() =>
+                {
+                    if (generation == Volatile.Read(ref _captureGeneration) && _capturing)
+                        detector.BeginSnapshot(fullRect);
+                });
             }
-            if (restoreFloating) floating!.Activate();
-            if (ClockWindow.Current?.IsVisible == true) ClockWindow.Current.Activate();
-            MemoryProbe.Record("capture-windows-shown", CaptureWindows.Count, gdiObjects: GetGuiResources(Process.GetCurrentProcess().Handle, 0), userObjects: GetGuiResources(Process.GetCurrentProcess().Handle, 1));
+            catch (Exception ex)
+            {
+                if (generation == Volatile.Read(ref _captureGeneration))
+                {
+                    EndCapture();
+                    if (!App.IsExiting) MessageBox.Show("無法開始截圖：" + ex.Message, "截圖", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
         }
 
         public static void EndCapture()
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
+                Interlocked.Increment(ref _captureGeneration);
                 _captureSubscription?.Dispose();
                 _captureSubscription = null;
+                _escapeListener?.Dispose();
+                _escapeListener = null;
+                foreach (var detector in ActiveDetectors) detector.Dispose();
+                ActiveDetectors.Clear();
                 foreach (var window in CaptureWindows.ToArray())
                 {
-                    window.Close();
-                    window.ReleaseCaptureImages();
+                    var monitorHandle = (window.DataContext as MainWindowViewModel)?.MonitorInfo.Handle ?? IntPtr.Zero;
+                    if (window.CanReuseCaptureWindow && monitorHandle != IntPtr.Zero)
+                    {
+                        window.ReleaseCaptureImages(reusable: true);
+                        window.Hide();
+                        ReusableCaptureWindows[monitorHandle] = window;
+                    }
+                    else
+                    {
+                        window.Close();
+                        window.ReleaseCaptureImages();
+                    }
                 }
                 CaptureWindows.Clear();
                 // Each MainWindowViewModel subscribes to the shared mouse stream.
@@ -170,7 +242,7 @@ namespace HandyScreenshot.Helpers
                 _captureSuspended = false;
                 _capturing = false;
                 _cursorSnapshot?.Dispose();_cursorSnapshot=null;
-                MemoryProbe.Record("capture-ended", CaptureWindows.Count, gdiObjects: GetGuiResources(Process.GetCurrentProcess().Handle, 0), userObjects: GetGuiResources(Process.GetCurrentProcess().Handle, 1));
+                MemoryProbe.Record("capture-ended", CaptureWindows.Count, gdiObjects: GetGuiResourceCount(0), userObjects: GetGuiResourceCount(1));
                 Application.Current.Dispatcher.BeginInvoke(new Action(() =>
                 {
                     if (App.MemoryProbeEnabled)
@@ -178,12 +250,28 @@ namespace HandyScreenshot.Helpers
                         GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
                         GC.WaitForPendingFinalizers();
                         GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
-                        MemoryProbe.Record("capture-after-full-gc", CaptureWindows.Count, gdiObjects: GetGuiResources(Process.GetCurrentProcess().Handle, 0), userObjects: GetGuiResources(Process.GetCurrentProcess().Handle, 1));
+                        MemoryProbe.Record("capture-after-full-gc", CaptureWindows.Count, gdiObjects: GetGuiResourceCount(0), userObjects: GetGuiResourceCount(1));
                     }
                 }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
                 ExplorerCaptureFolder=null;
                 var ended=_captureEnded;_captureEnded=null;if(!App.IsExiting)ended?.Invoke();
             });
+        }
+
+        private static int GetGuiResourceCount(int flags)
+        {
+            using var process = Process.GetCurrentProcess();
+            return GetGuiResources(process.Handle, flags);
+        }
+
+        internal static void CloseReusableCaptureWindows()
+        {
+            foreach (var window in ReusableCaptureWindows.Values.ToArray())
+            {
+                window.Close();
+                window.ReleaseCaptureImages();
+            }
+            ReusableCaptureWindows.Clear();
         }
 
         public static void BeginEditing(MainWindow activeWindow)

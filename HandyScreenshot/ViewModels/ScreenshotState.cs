@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Windows;
 using HandyScreenshot.Common;
 using HandyScreenshot.Helpers;
@@ -15,6 +16,11 @@ namespace HandyScreenshot.ViewModels
         private PointOrientation _orientation;
         private int _previousX;
         private int _previousY;
+        private int _lastDetectX = int.MinValue;
+        private int _lastDetectY = int.MinValue;
+        private long _lastDetectTimestamp;
+        private ReadOnlyRect _lastDetectedRect = ReadOnlyRect.Empty;
+        private const int DetectIntervalMs = 12;
 
         public ScreenshotMode Mode
         {
@@ -145,7 +151,16 @@ namespace HandyScreenshot.ViewModels
 
         private void DetectAutomatically(int physicalX, int physicalY)
         {
+            var now = Stopwatch.GetTimestamp();
+            var elapsedMs = (now - _lastDetectTimestamp) * 1000.0 / Stopwatch.Frequency;
+            if (elapsedMs < DetectIntervalMs && Math.Abs(physicalX - _lastDetectX) < 3 && Math.Abs(physicalY - _lastDetectY) < 3) return;
+            _lastDetectTimestamp = now;
+            _lastDetectX = physicalX;
+            _lastDetectY = physicalY;
             var (rectX, rectY, rectWidth, rectHeight) = _rectDetector(physicalX, physicalY);
+            var detected = new ReadOnlyRect(rectX, rectY, rectWidth, rectHeight);
+            if (detected == _lastDetectedRect) return;
+            _lastDetectedRect = detected;
             ScreenshotRect.Set(rectX, rectY, rectWidth, rectHeight);
         }
 
